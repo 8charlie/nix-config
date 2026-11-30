@@ -1,16 +1,10 @@
 {
-  config,
   pkgs,
-  inputs,
+  unstable,
   ...
-}: let
-  # legacyPackages ignores nixpkgs.config (e.g. allowUnfree), so import
-  # unstable with this system's nixpkgs config instead.
-  unstable = import inputs.nixpkgs-unstable {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    inherit (config.nixpkgs) config;
-  };
-in {
+}: {
+  imports = [../../common/unstable.nix];
+
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
     alsa-utils
@@ -88,7 +82,6 @@ in {
     tmux
     unzip
     uv
-    vesktop
     vim
     (vscode.fhsWithPackages (ps: with ps; [zlib openssl.dev pkg-config]))
     wget
