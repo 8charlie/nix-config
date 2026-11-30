@@ -19,14 +19,12 @@
     brews = [
     ];
     casks = [
-      #      "aerospace"
       "battery"
-      # no firefox cask: home/firefox.nix installs it, with the policies applied
       "hammerspoon"
+      "karabiner-elements"
       "raycast"
       "spotify"
       "sioyek"
-      # reference manager; add the Better BibTeX plugin from its add-ons menu
       "zotero"
     ];
   };
