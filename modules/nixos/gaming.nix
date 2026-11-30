@@ -17,7 +17,6 @@
   environment.systemPackages = with pkgs; [
     mangohud
     winetricks
-    # for bloodborne
     shadps4
     shadps4-qtlauncher
   ];

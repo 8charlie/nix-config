@@ -103,33 +103,23 @@ in {
       emacs
       doom
 
-      # required by Doom
       git
       ripgrep
       fd
 
-      # markdown compiler for Doom's markdown-preview (SPC m p)
       pandoc
 
-      # spell checker for Doom's :checkers spell; en covers en_GB
       (aspellWithDicts (dicts: [dicts.en]))
 
-      # grammar checker for Doom's :checkers grammar (`M-x langtool-check')
       languagetool
 
-      # :tools direnv loads each project's .envrc into its buffers. NixOS also
-      # gets this from modules/nixos/direnv.nix; darwin has nothing else.
       direnv
     ]
-    # dired wants GNU ls, which Doom looks for as `gls`
     ++ lib.optionals stdenv.isDarwin [coreutils-prefixed];
 
   fonts.packages = with pkgs.nerd-fonts; [
-    # doom-font (BlexMono, also ghostty's) and doom-variable-pitch-font (IBM
-    # Plex Sans) in dots/doom/config.el; darwin has no fonts.nix to get them from
     blex-mono
     pkgs.ibm-plex
-    # the icon font Doom's modeline and dashboard draw with (nerd-icons)
     symbols-only
   ];
 

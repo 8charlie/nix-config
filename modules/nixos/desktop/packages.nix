@@ -73,7 +73,6 @@ in {
     lutris
     man-pages
     nautilus
-    #nextcloud-client
     nicotine-plus
     nix-search-cli
     nodejs
@@ -95,7 +94,6 @@ in {
     wget
     yazi
     zathura
-    # reference manager; add the Better BibTeX plugin from its add-ons menu
     zotero
   ];
 }

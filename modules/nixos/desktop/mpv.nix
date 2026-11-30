@@ -11,9 +11,7 @@
       enable = true;
       scripts = with pkgs.mpvScripts; [
         sponsorblock
-        # modern OSC: chapter markers and titles on the timeline, chapter menu
         uosc
-        # play/pause/seek from the DMS bar's media controls
         mpris
       ];
 
