@@ -6,6 +6,10 @@
   sharedBrowser = {
     enable = true;
 
+    # on darwin the apps come from homebrew casks (signed, self-updating);
+    # home-manager only writes their config
+    package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
+
     # home-manager takes a flat list here, not `nativeMessagingHosts.packages`
     nativeMessagingHosts = [pkgs.tridactyl-native];
 
@@ -46,6 +50,9 @@ in {
   programs.librewolf =
     sharedBrowser
     // {
+      # without a package, darwin policies go to the app's defaults domain;
+      # home-manager has no default for librewolf, so name the cask's bundle id
+      darwinDefaultsId = "net.librewolf.librewolf";
       settings = {
         "privacy.resistFingerprinting" = true;
         "privacy.resistFingerprinting.exemptedDomains" = "claude.ai";

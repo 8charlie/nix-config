@@ -20,8 +20,10 @@
     ];
     casks = [
       "battery"
+      "firefox"
       "hammerspoon"
       "karabiner-elements"
+      "librewolf"
       "raycast"
       "spotify"
       "sioyek"
