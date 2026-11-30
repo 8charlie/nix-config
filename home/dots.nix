@@ -14,10 +14,13 @@
     then linuxOnly
     else darwinOnly;
 
-  # apps that also write their own state into their config dir (fish keeps
-  # fish_variables there): link these dirs' entries one by one instead, so
-  # ~/.config/<name> is a real dir and that state lands outside the repo
-  linkEntries = ["fish"];
+  # apps that also write their own state into their config dir: link these
+  # dirs' entries one by one instead, so ~/.config/<name> is a real dir and the
+  # state lands outside the repo. Each lists the state files to carry out of
+  # dots/<name> when the dir first stops being a single link (see below).
+  linkEntries = {
+    fish = ["fish_variables"];
+  };
 
   entries =
     lib.filterAttrs
@@ -31,7 +34,7 @@
   files = lib.filterAttrs (_: type: type == "regular") entries;
 
   linkDir = name: _:
-    if builtins.elem name linkEntries
+    if linkEntries ? ${name}
     then
       lib.mapAttrs'
       (entry: _: lib.nameValuePair "${name}/${entry}" (linkTo "${name}/${entry}"))
@@ -45,15 +48,24 @@ in {
   # previous generation. Home-manager would see the files behind it as
   # conflicts and, with backupFileExtension set, rename them inside the repo
   # and leave self-referencing links, so swap that old link for a real dir
-  # before it checks.
+  # before it checks, and move the app's state files into it rather than leave
+  # them behind in the repo.
   home.activation.unlinkWholeDirs = lib.hm.dag.entryBefore ["checkLinkTargets"] (
-    lib.concatMapStrings (name: ''
-      dir=${lib.escapeShellArg "${config.xdg.configHome}/${name}"}
-      if [[ -L "$dir" && "$(readlink "$dir")" == ${builtins.storeDir}/*-home-manager-files/* ]]; then
-        run rm $VERBOSE_ARG "$dir"
-        run mkdir $VERBOSE_ARG "$dir"
-      fi
-    '')
-    linkEntries
+    lib.concatStrings (lib.mapAttrsToList (name: state: ''
+        dir=${lib.escapeShellArg "${config.xdg.configHome}/${name}"}
+        if [[ -L "$dir" && "$(readlink "$dir")" == ${builtins.storeDir}/*-home-manager-files/* ]]; then
+          run rm $VERBOSE_ARG "$dir"
+          run mkdir $VERBOSE_ARG "$dir"
+          ${lib.concatMapStrings (file: let
+            from = lib.escapeShellArg "${dotsPath}/${name}/${file}";
+          in ''
+            if [[ -e ${from} ]]; then
+              run mv $VERBOSE_ARG ${from} "$dir/"
+            fi
+          '')
+          state}
+        fi
+      '')
+      linkEntries)
   );
 }

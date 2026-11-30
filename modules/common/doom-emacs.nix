@@ -1,13 +1,9 @@
 {
-  inputs,
   lib,
   pkgs,
+  unstable,
   ...
 }: let
-  unstable = import inputs.nixpkgs-unstable {
-    inherit (pkgs.stdenv.hostPlatform) system;
-  };
-
   # pgtk is the native Wayland build (niri/hyprland); it has no macOS backend,
   # so darwin takes the default build, which is the Cocoa one there
   baseEmacs =
@@ -15,10 +11,11 @@
     then pkgs.emacs
     else pkgs.emacs-pgtk;
 
-  # Build ghostel's native libghostty module from source (matching Doom's :term
-  # ghostel 0.60.0 pin) rather than letting `M-x ghostel-download-module' fetch
-  # an unverified binary from GitHub Releases. nixos-26.05 lacks Zig 0.17, so
-  # the Zig toolchain for this module comes from nixpkgs-unstable.
+  # Build ghostel's native libghostty module from source rather than letting
+  # `M-x ghostel-download-module' fetch an unverified binary from GitHub
+  # Releases. nixos-26.05 lacks Zig 0.17, so the Zig toolchain for this module
+  # comes from nixpkgs-unstable. The rev must match the ghostel pin in
+  # dots/doom/packages.el (and `version' its module version): bump them together.
   ghostelSrc = pkgs.applyPatches {
     name = "ghostel-source";
     src = pkgs.fetchFromGitHub {
@@ -50,7 +47,9 @@
       [unstable.zig_0_17]
       ++ lib.optionals unstable.stdenv.hostPlatform.isDarwin [unstable.xcbuild];
 
-    env.EMACS_INCLUDE_DIR = "${baseEmacs}/include";
+    # No EMACS_INCLUDE_DIR: build.zig then uses ghostel's vendored
+    # emacs-module.h, which keeps this derivation independent of the Emacs
+    # build, so an Emacs update doesn't force a local Zig rebuild.
 
     dontSetZigDefaultFlags = true;
     doCheck = true;
@@ -98,6 +97,8 @@
     exec "$emacsdir/bin/doom" "$@"
   '';
 in {
+  imports = [./unstable.nix];
+
   environment.systemPackages = with pkgs;
     [
       emacs
