@@ -3,3 +3,8 @@ result
 # DankMaterialShell writes generated snippets next to the compositor configs
 dots/niri/dms/
 dots/hypr/dms/
+
+# fish's universal variables, written here until a machine switches to the
+# per-entry fish link in home/dots.nix (which moves the file out); drop once
+# every machine has switched
+dots/fish/fish_variables
