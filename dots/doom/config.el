@@ -21,10 +21,9 @@
 (setq doom-modeline-height 28
       doom-modeline-bar-width 4)
 
-;; translucent background, as in ghostty (background-opacity = 0.90); text
-;; stays opaque. In `default-frame-alist' so the daemon's client frames get it.
-;; pgtk only: the macOS build ignores it.
-(add-to-list 'default-frame-alist '(alpha-background . 90))
+;; No `alpha-background' here: the frame stays opaque while focused, and the
+;; compositor's inactive-window rule (niri, hyprland: opacity 0.9) makes it
+;; translucent when it loses focus, like every other window.
 
 ;; ghostty's 12px window padding: around the frame edge and between splits.
 ;; The mode-line box is kept thin because doom-modeline already sets a height.
@@ -183,9 +182,20 @@ False in claude-code-ide's buffers, which run `claude' with no shell."
 ;;
 ;;; LSP
 
-;; basedpyright's default "recommended" mode is too strict
+;; basedpyright's default "recommended" mode is too strict: it warns on almost
+;; every variable (reportAny, reportUnknown*). basedpyright asks Eglot for the
+;; section "basedpyright.analysis", and Eglot matches section names whole rather
+;; than walking nested plists, so the key has to be the dotted name; the nested
+;; `(:basedpyright (:analysis ...))' form silently never reaches the server.
+;;
+;; reportPrivateImportUsage is off because of torch: it ships py.typed, so only
+;; names in a statically readable `__all__' count as public, but most of its API
+;; (t.arange, t.ones, t.float64, ...) is added to `__all__' in a runtime loop,
+;; and every such call was flagged as "not exported from module torch".
 (setq-default eglot-workspace-configuration
-              '(:basedpyright (:analysis (:typeCheckingMode "standard"))))
+              '(:basedpyright.analysis
+                (:typeCheckingMode "standard"
+                 :diagnosticSeverityOverrides (:reportPrivateImportUsage "none"))))
 
 
 ;;
