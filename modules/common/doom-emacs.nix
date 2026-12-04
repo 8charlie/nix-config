@@ -85,6 +85,15 @@
     ]))
   ]);
 
+  # pdf-tools (:tools pdf) needs the native epdfinfo server; Doom's
+  # `pdf-tools-install' can't compile it on NixOS. Extract just the prebuilt
+  # binary onto PATH so pdf-info finds it via `executable-find' without putting
+  # nixpkgs's pdf-tools Elisp on load-path alongside straight's copy.
+  epdfinfo = pkgs.runCommand "epdfinfo" {} ''
+    mkdir -p $out/bin
+    ln -s ${pkgs.emacsPackages.pdf-tools}/share/emacs/site-lisp/elpa/pdf-tools-*/epdfinfo $out/bin/epdfinfo
+  '';
+
   # Doom itself lives outside the store in ~/.config/emacs, where it keeps its
   # packages and caches. This puts `doom` on PATH for every shell and clones
   # Doom on first use, the same way dots/nvim/init.lua bootstraps lazy.nvim.
@@ -107,6 +116,8 @@ in {
       git
       ripgrep
       fd
+
+      epdfinfo
 
       pandoc
 

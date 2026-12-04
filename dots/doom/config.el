@@ -117,10 +117,13 @@ False in claude-code-ide's buffers, which run `claude' with no shell."
 ;; and British grammar for LanguageTool (`M-x langtool-check'); the
 ;; :checkers grammar module defaults to en-US
 (setq langtool-default-language "en-GB")
-;; don't flag \cite / \ref / \label keys
-(after! spell-fu
-  (cl-callf append (alist-get 'latex-mode +spell-excluded-faces-alist)
-    '(font-lock-constant-face)))
+;; don't flag citation / cross-reference keys. Flyspell's default only skips
+;; the argument of \cite*, \ref, \eqref and \label; widen it to any command
+;; ending in cite or ref (biblatex's \autocite / \textcite, cleveref's \cref,
+;; \autoref, ...), allowing several [optional] args before the {key}
+(after! flyspell
+  (setq flyspell-tex-command-regexp
+        "\\(\\(begin\\|end\\)[ \t]*{\\|\\([a-zA-Z]*\\(cite\\|ref\\)[a-zA-Z*]*\\|label\\|usepackage\\|documentclass\\)[ \t]*\\(\\[[^]]*\\]\\)*{[^{}]*\\)"))
 
 
 ;;
