@@ -40,7 +40,10 @@
     cargo
     chromium
     clang-tools
-    discord
+    (discord.override {
+      withOpenASAR = true;
+      withVencord = true;
+    })
     dnsutils
     efibootmgr
     fd
