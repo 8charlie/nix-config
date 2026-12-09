@@ -4,6 +4,8 @@ else
     abbr -a nrs 'sudo nixos-rebuild switch --flake ~/.dotfiles'
 end
 
+abbr -a ec emacsclient
+
 fish_vi_key_bindings
 
 # For editing commands from neovim (use alt+e/alt+v)
