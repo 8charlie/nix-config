@@ -25,6 +25,14 @@
       DisablePocket = true;
       DisableFirefoxAccounts = true;
       DontCheckDefaultBrowser = true;
+      # use the xdg portal's file dialog (yazi, see
+      # modules/nixos/desktop/filechooser.nix) rather than GTK's own; outside
+      # flatpak/snap firefox otherwise only does so with GTK_USE_PORTAL=1.
+      # Ignored on macOS.
+      Preferences."widget.use-xdg-desktop-portal.file-picker" = {
+        Value = 1;
+        Status = "default";
+      };
       # extensions keyed by GUID; installed from AMO and auto-updated
       # by firefox itself
       ExtensionSettings =
