@@ -1,9 +1,13 @@
 {
+  inputs,
   pkgs,
   unstable,
   ...
 }: {
   imports = [../../common/unstable.nix];
+
+  # Adds pkgs.claude-desktop, built against this system's nixpkgs.
+  nixpkgs.overlays = [inputs.claude-desktop.overlays.default];
 
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
@@ -39,6 +43,10 @@
     })
     cargo
     chromium
+    # Not claude-desktop-fhs: that runs the app under bwrap, and every Claude
+    # Code session it spawns inherits it (no sudo, no /etc/ssh or
+    # /etc/gitconfig). The FHS variant is only needed for Cowork's VM.
+    claude-desktop
     clang-tools
     (discord.override {
       withOpenASAR = true;

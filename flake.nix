@@ -25,6 +25,13 @@
       url = "github:8charlie/tube";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Unofficial Nix packaging of Anthropic's Claude Desktop Linux .deb; it
+    # auto-bumps to each new official release. `nix flake update
+    # claude-desktop` to pick one up (the app does not self-update on Linux).
+    claude-desktop = {
+      url = "github:aaddrick/claude-desktop-debian";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     paperwm-spoon = {
       url = "github:mogenson/PaperWM.spoon";
       flake = false;
