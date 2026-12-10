@@ -1,5 +1,7 @@
 {
+  config,
   inputs,
+  lib,
   pkgs,
   unstable,
   ...
@@ -8,6 +10,23 @@
 
   # Adds pkgs.claude-desktop, built against this system's nixpkgs.
   nixpkgs.overlays = [inputs.claude-desktop.overlays.default];
+
+  # unstable.zotero (below) runs on the Firefox ESR that Zotero itself pins
+  # (app/config.sh, GECKO_VERSION_LINUX), packaged as
+  # firefox-esr-<N>-bin-unwrapped; nothing else in nixpkgs has that name.
+  # Zotero tends to stay on an ESR after Mozilla ends it (140 went EOL on
+  # 2026-10-13 while Zotero 10 still shipped it), and nixpkgs then marks the
+  # runtime insecure. Accept Zotero's choice of runtime at any version, as its
+  # official download does, so this never needs updating.
+  #
+  # Setting allowInsecurePredicate makes nixpkgs ignore
+  # permittedInsecurePackages, so keep honouring that list here too.
+  nixpkgs.config.allowInsecurePredicate = pkg:
+    builtins.match "firefox-esr-[0-9]+-bin-unwrapped" (lib.getName pkg)
+    != null
+    || builtins.elem
+    (pkg.name or "${pkg.pname or ""}-${pkg.version or ""}")
+    (config.nixpkgs.config.permittedInsecurePackages or []);
 
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
@@ -98,6 +117,36 @@
     wget
     yazi
     zathura
-    zotero
+    # From unstable, which runs Zotero on the exact Firefox ESR Zotero pins
+    # (see allowInsecurePredicate above). Stable channels have instead built
+    # it against nixpkgs' own firefox-esr, which drifts ahead of what Zotero
+    # supports: on nixos-26.05 that killed Zotero 9 after most Connector saves
+    # ("IPDL error: Illegal load attempt of blob: URL from web" while indexing
+    # the HTML snapshot; nixpkgs#561292).
+    unstable.zotero
+    # Opens Zotero's PDFs in the Emacs daemon (pdf-tools) instead of Zotero's
+    # reader. Zotero > Settings > General > "Open PDFs using" > Choose... >
+    # /run/current-system/sw/bin/zotero-emacs. Zotero passes it only the file
+    # path; opening at a page (from an annotation) still goes to the system
+    # viewer, as Zotero only knows how to pass a page to Evince and Okular.
+    (writeShellApplication {
+      name = "zotero-emacs";
+      runtimeInputs = [jq];
+      text = ''
+        emacsclient --no-wait --reuse-frame --alternate-editor= "$@"
+        # Emacs can't take focus when another app started the request, so on
+        # niri focus the Emacs frame used last: the one --reuse-frame opened
+        # the file in.
+        if [ -n "''${NIRI_SOCKET-}" ]; then
+          id=$(niri msg --json windows | jq -r '
+            [.[] | select(.app_id == "emacs")]
+            | max_by([.focus_timestamp.secs, .focus_timestamp.nanos])
+            | .id // empty')
+          if [ -n "$id" ]; then
+            niri msg action focus-window --id "$id"
+          fi
+        fi
+      '';
+    })
   ];
 }
