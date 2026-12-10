@@ -71,6 +71,7 @@
     fuse
     fzf
     gcc
+    gh
     ghostty
     git
     gnome-system-monitor
