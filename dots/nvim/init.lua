@@ -18,7 +18,7 @@ require("lazy").setup("plugins")
 vim.cmd.colorscheme("gruvbox")                    -- theme
 vim.api.nvim_set_hl(0, "Normal", { bg = "NONE" }) -- removes neovim background so we have terminal background color instead
 
--- sets tab to 4 spaces
+-- tabs, 4 columns wide
 vim.o.expandtab = false
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4

@@ -6,15 +6,13 @@
     displayManager.dms-greeter = {
       enable = true;
       compositor = {
-        name = "niri"; # Required. Can be also "hyprland" or "sway"
+        name = "niri";
       };
-      # Sync your user's DankMaterialShell theme with the greeter. You'll probably want this
+      # use charlie's DankMaterialShell theme on the greeter
       configHome = "/home/charlie";
-      # Custom config files for non-standard config locations
       configFiles = [
         "/home/charlie/.config/dms/settings.json"
       ];
-      # Save the logs to a file
       logs = {
         save = true;
         path = "/tmp/dms-greeter.log";

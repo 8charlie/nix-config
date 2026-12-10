@@ -1,5 +1,3 @@
--- Hyprland Configuration (Lua)
--- Converted from hyprland.conf for Hyprland 0.55+
 -- https://wiki.hypr.land/Configuring/Start/
 
 -- ==================
@@ -46,7 +44,6 @@ hl.env("TERMINAL", "ghostty")
 -- STARTUP APPS
 -- ==================
 hl.on("hyprland.start", function()
-	-- hl.exec_cmd() is asynchronous, so the trailing shell '&' is unnecessary.
 	hl.exec_cmd("wl-paste --watch cliphist store")
 	hl.exec_cmd("dms run -d")
 
@@ -103,7 +100,6 @@ hl.config({
 		shadow = {
 			enabled = true,
 			range = 30,
-			-- The old config used 5; current Hyprland documents 1-4.
 			render_power = 4,
 			offset = { 0, 5 },
 			color = "rgba(00000070)",
@@ -119,14 +115,6 @@ hl.config({
 		enabled = false,
 	},
 })
-
--- Kept even though animations are globally disabled, matching the old config.
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "default" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "default" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "default" })
-hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 3, bezier = "default" })
 
 -- ==================
 -- LAYOUTS
@@ -381,13 +369,6 @@ hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mod .. " + SHIFT + L", move_column_right)
 
--- === Column Navigation ===
--- NOTE: In the old dispatcher, `focuswindow first` / `focuswindow last`
--- treated "first" and "last" as class regexes. These two bindings preserve
--- that literal behavior rather than inventing first/last-window semantics.
-hl.bind(mod .. " + Home", hl.dsp.focus({ window = "class:first" }))
-hl.bind(mod .. " + End", hl.dsp.focus({ window = "class:last" }))
-
 -- === Monitor Navigation ===
 hl.bind(mod .. " + CTRL + left", hl.dsp.focus({ monitor = "left" }))
 hl.bind(mod .. " + CTRL + right", hl.dsp.focus({ monitor = "right" }))
@@ -447,9 +428,7 @@ hl.bind(mod .. " + bracketright", hl.dsp.layout("consume_or_expel next"))
 hl.bind(mod .. " + R", hl.dsp.layout("colresize +conf"))
 hl.bind(mod .. " + S", hl.dsp.layout("colresize 0.5"))
 
--- The source used: resizeactive, exact 100%
--- Current Lua resize expects explicit numeric x/y sizes, so interpret that as
--- 100% of the active monitor's logical size.
+-- resize takes pixel sizes, so fill the monitor's logical size
 local function resize_to_monitor()
 	local monitor = hl.get_active_monitor()
 	if not monitor then
@@ -496,15 +475,14 @@ local function resize_percent(x_fraction, y_fraction)
 end
 
 -- Change tiled widths by 10% of the usable display, matching niri.
--- Do not also bind keycodes 20/21: on the US layout these are the same keys.
 hl.bind(mod .. " + minus", column_action("colresize -0.1", resize_percent(-0.10, 0)), { repeating = true })
 hl.bind(mod .. " + equal", column_action("colresize +0.1", resize_percent(0.10, 0)), { repeating = true })
 hl.bind(mod .. " + SHIFT + minus", resize_percent(0, -0.10), { repeating = true })
 hl.bind(mod .. " + SHIFT + equal", resize_percent(0, 0.10), { repeating = true })
 
 -- === Screenshots ===
--- Flameshot, same as the sway/i3 setup. Its GUI covers region select, full
--- screen, copy and save (save path lives in ~/.config/flameshot/flameshot.ini).
+-- Flameshot, as in i3. Its GUI covers region select, full screen, copy and
+-- save (save path lives in ~/.config/flameshot/flameshot.ini).
 hl.bind(mod .. " + P", hl.dsp.exec_cmd("flameshot gui"))
 hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
 hl.bind("XF86Launch1", hl.dsp.exec_cmd("flameshot gui"))
@@ -522,7 +500,3 @@ local function dpms_off()
 end
 
 hl.bind(mod .. " + SHIFT + P", dpms_off)
-
--- Original source was: source = ./dms/cursor.conf
--- Lua can require another Lua config after it has been converted, e.g.:
--- require("dms.cursor")

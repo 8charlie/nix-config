@@ -5,9 +5,7 @@
     settings = {
       General = {
         Experimental = true;
-        # When enabled other devices can connect faster to us, however
-        # the tradeoff is increased power consumption. Defaults to
-        # 'false'.
+        # faster reconnects, at some cost in power
         FastConnectable = true;
       };
       Policy = {

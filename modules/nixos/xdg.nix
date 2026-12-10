@@ -1,9 +1,6 @@
 {
   # Stop assorted tools from dumping dotfiles/dot-dirs straight into $HOME by
   # pointing them at the XDG base dirs.
-  #
-  # NOTE: these only change where each tool writes from now on. Existing files
-  # are left in place — move or delete them yourself once you've rebuilt.
   environment.sessionVariables = {
     # Set these explicitly as some applications only follow XDG when the
     # variables are present, even though these are the specification defaults.

@@ -1,8 +1,5 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; Private configuration. Unlike init.el and packages.el, changes here don't
-;; need a 'doom sync'; 'SPC h r r' (doom/reload) or a restart picks them up.
-
 ;; BlexMono matches ghostty (dots/ghostty/config); IBM Plex Sans is its
 ;; proportional sibling so prose and inline code share the same shapes.
 (setq doom-font (font-spec :family "BlexMono Nerd Font" :size 11.0)
@@ -20,10 +17,6 @@
 ;; a slightly taller modeline; the bar is the strip marking the active window
 (setq doom-modeline-height 28
       doom-modeline-bar-width 4)
-
-;; No `alpha-background' here: the frame stays opaque while focused, and the
-;; compositor's inactive-window rule (niri, hyprland: opacity 0.9) makes it
-;; translucent when it loses focus, like every other window.
 
 ;; ghostty's 12px window padding: around the frame edge and between splits.
 ;; The mode-line box is kept thin because doom-modeline already sets a height.
@@ -56,10 +49,9 @@
 (setq-default ghostel-shell (executable-find "fish")
               explicit-shell-file-name (executable-find "fish"))
 
-;; Programs Emacs starts itself (Claude via claude-code-ide, compile, ...) skip
-;; fish's ghostel block and inherit the login EDITOR=nvim, so Claude's `alt+e'
-;; opened nvim nested inside its terminal. Point them at Emacs too, as fish does
-;; in ghostel; `:wq' (or `C-x #') hands the text back.
+;; Programs Emacs starts itself (claude-code-ide, compile, ...) skip fish's
+;; ghostel block, so point their EDITOR at this Emacs too; `:wq' (or `C-x #')
+;; hands the text back.
 (setenv "EDITOR" "emacsclient")
 (setenv "VISUAL" "emacsclient")
 
@@ -81,15 +73,11 @@
   (unless (server-running-p)
     (server-start)))
 
-;; Esc goes to whatever program you're typing into, as in ghostty: Claude Code
-;; (interrupt, close its menus, Esc Esc to rewind), yazi, less, nvim, ... The
-;; one exception is a shell sitting at its prompt: evil is its vi mode there
-;; (fish turns its own off in ghostel, see dots/fish/config.fish), so Esc
-;; enters normal state. `C-g' enters normal state anywhere, to scroll, search
-;; and yank; `i' / `a' go back in. evil-ghostel's default (`auto') instead
-;; decided by whether the app used the alternate screen, which flips
-;; mid-session, and claude-code-ide set its own buffers to `evil', so Esc
-;; depended on the buffer. `C-c C-r' still overrides one buffer.
+;; Esc goes to whatever program you're typing into, as in ghostty (Claude
+;; Code, yazi, less, nvim, ...), except at an idle shell prompt, where evil is
+;; the vi mode (fish turns its own off in ghostel) and Esc enters normal state.
+;; `C-g' enters normal state anywhere; `i' / `a' go back in. `C-c C-r'
+;; overrides one buffer.
 (after! evil-ghostel
   (setq evil-ghostel-escape 'terminal))
 

@@ -16,31 +16,20 @@
   # Releases. nixos-26.05 lacks Zig 0.17, so the Zig toolchain for this module
   # comes from nixpkgs-unstable. The rev must match the ghostel pin in
   # dots/doom/packages.el (and `version' its module version): bump them together.
-  ghostelSrc = pkgs.applyPatches {
-    name = "ghostel-source";
+  ghostelModule = unstable.stdenv.mkDerivation (finalAttrs: {
+    pname = "ghostel-module";
+    version = "0.68.0";
     src = pkgs.fetchFromGitHub {
       owner = "dakra";
       repo = "ghostel";
-      rev = "a63db707e0d71e49eb4de95b198e288788eb92f8";
-      hash = "sha256-w78B09HvNHRHHd06sFxuBDEuuHxLXqEhCBCVydgwaHc=";
+      rev = "5e84f96b8c157d407b4dde0e0d53cefd50af9675";
+      hash = "sha256-HkvBuLGQIayE97UHECIAlcyXiCeR46DegN45wsnWieo=";
     };
-    # build.zig checks for exact 0.17.0, while nixpkgs-unstable ships 0.17.1
-    postPatch = ''
-      substituteInPlace build.zig \
-        --replace-fail 'builtin.zig_version.order(required_zig) != .eq' \
-                       'builtin.zig_version.major != 0 or builtin.zig_version.minor != 17'
-    '';
-  };
-
-  ghostelModule = unstable.stdenv.mkDerivation (finalAttrs: {
-    pname = "ghostel-module";
-    version = "0.60.0";
-    src = ghostelSrc;
 
     zigDeps = unstable.zig_0_17.fetchDeps {
       inherit (finalAttrs) src pname version;
       fetchAll = true;
-      hash = "sha256-Kt3r1B/5kgjMO89gih/87oEtuWmby9NB6oQp5t0vUYw=";
+      hash = "sha256-3pDE8/KCzHR08VqAHJR6rdMOGARCyH0tc5UTOeCvs14=";
     };
 
     nativeBuildInputs =
@@ -71,11 +60,9 @@
   libExt = pkgs.stdenv.hostPlatform.extensions.sharedLibrary;
 
   # Doom installs its own packages with straight.el, but the tree-sitter
-  # grammars for the languages with +tree-sitter in dots/doom/init.el come from
-  # nixpkgs prebuilt: built against the same tree-sitter as Emacs, and the
-  # wrapper puts them on `treesit-extra-load-path', so Doom never offers to
-  # compile its own. ghostel's native module is built above and linked into
-  # ~/.local/share/ghostel/ (where `ghostel-module-directory' looks).
+  # grammars for the +tree-sitter languages in dots/doom/init.el come prebuilt
+  # from nixpkgs, built against Emacs's own tree-sitter. The wrapper puts them
+  # on `treesit-extra-load-path', so Doom never offers to compile its own.
   emacs = (pkgs.emacsPackagesFor baseEmacs).emacsWithPackages (epkgs: [
     (epkgs.treesit-grammars.with-grammars (g: [
       g.tree-sitter-c

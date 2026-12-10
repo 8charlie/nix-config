@@ -11,16 +11,11 @@
   # Adds pkgs.claude-desktop, built against this system's nixpkgs.
   nixpkgs.overlays = [inputs.claude-desktop.overlays.default];
 
-  # unstable.zotero (below) runs on the Firefox ESR that Zotero itself pins
-  # (app/config.sh, GECKO_VERSION_LINUX), packaged as
-  # firefox-esr-<N>-bin-unwrapped; nothing else in nixpkgs has that name.
-  # Zotero tends to stay on an ESR after Mozilla ends it (140 went EOL on
-  # 2026-10-13 while Zotero 10 still shipped it), and nixpkgs then marks the
-  # runtime insecure. Accept Zotero's choice of runtime at any version, as its
-  # official download does, so this never needs updating.
-  #
-  # Setting allowInsecurePredicate makes nixpkgs ignore
-  # permittedInsecurePackages, so keep honouring that list here too.
+  # unstable.zotero (below) runs on the Firefox ESR Zotero pins, packaged as
+  # firefox-esr-<N>-bin-unwrapped. Zotero often keeps an ESR past its end of
+  # life, when nixpkgs marks it insecure; accept it at any version, as Zotero's
+  # own download does. This predicate replaces permittedInsecurePackages, so
+  # it honours that list too.
   nixpkgs.config.allowInsecurePredicate = pkg:
     builtins.match "firefox-esr-[0-9]+-bin-unwrapped" (lib.getName pkg)
     != null
@@ -77,10 +72,8 @@
     feh
     ffmpeg
     flameshot
-    # YouTube keeps changing its SABR streaming protocol, and FreeTube ships
-    # hotfixes for it often (0.25.2, 0.25.3 and 0.26.0 were all SABR fixes).
-    # nixos-26.05 lags behind and leaves the player stuck reloading on
-    # "SABR request" errors, so take FreeTube from nixos-unstable instead.
+    # FreeTube ships frequent fixes for YouTube's SABR protocol changes, which
+    # nixos-26.05 lags behind on (the player gets stuck reloading)
     unstable.freetube
     fuse
     fzf
@@ -117,12 +110,8 @@
     wget
     yazi
     zathura
-    # From unstable, which runs Zotero on the exact Firefox ESR Zotero pins
-    # (see allowInsecurePredicate above). Stable channels have instead built
-    # it against nixpkgs' own firefox-esr, which drifts ahead of what Zotero
-    # supports: on nixos-26.05 that killed Zotero 9 after most Connector saves
-    # ("IPDL error: Illegal load attempt of blob: URL from web" while indexing
-    # the HTML snapshot; nixpkgs#561292).
+    # not 26.05's: that builds Zotero on nixpkgs' own firefox-esr, which kills
+    # it after most Connector saves (nixpkgs#561292)
     unstable.zotero
     # Opens Zotero's PDFs in the Emacs daemon (pdf-tools) instead of Zotero's
     # reader. Zotero > Settings > General > "Open PDFs using" > Choose... >
