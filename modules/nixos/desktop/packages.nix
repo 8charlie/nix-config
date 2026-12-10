@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   pkgs,
@@ -14,14 +13,10 @@
   # unstable.zotero (below) runs on the Firefox ESR Zotero pins, packaged as
   # firefox-esr-<N>-bin-unwrapped. Zotero often keeps an ESR past its end of
   # life, when nixpkgs marks it insecure; accept it at any version, as Zotero's
-  # own download does. This predicate replaces permittedInsecurePackages, so
-  # it honours that list too.
+  # own download does. Setting this makes nixpkgs ignore
+  # permittedInsecurePackages.
   nixpkgs.config.allowInsecurePredicate = pkg:
-    builtins.match "firefox-esr-[0-9]+-bin-unwrapped" (lib.getName pkg)
-    != null
-    || builtins.elem
-    (pkg.name or "${pkg.pname or ""}-${pkg.version or ""}")
-    (config.nixpkgs.config.permittedInsecurePackages or []);
+    builtins.match "firefox-esr-[0-9]+-bin-unwrapped" (lib.getName pkg) != null;
 
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
@@ -72,9 +67,7 @@
     feh
     ffmpeg
     flameshot
-    # FreeTube ships frequent fixes for YouTube's SABR protocol changes, which
-    # nixos-26.05 lags behind on (the player gets stuck reloading)
-    unstable.freetube
+    freetube
     fuse
     fzf
     gcc

@@ -52,8 +52,6 @@
     "d %h/.local/state/bash 0755 - - -"
     "d %h/.local/state/python 0755 - - -"
     "d %h/.local/state/node 0755 - - -"
-    "d %h/.local/state/less 0755 - - -"
-    "d %h/.local/state/sqlite 0755 - - -"
     "d %h/.local/state/vim 0755 - - -"
     "d %h/.local/state/wget 0755 - - -"
   ];

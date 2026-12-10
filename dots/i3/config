@@ -1,14 +1,10 @@
 set $mod Mod4
 
 # font for window titles
-font pango:monospace 8
-
 font pango:DejaVu Sans Mono 8
 
 # lock the screen before suspend
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
-
-exec --no-startup-id nm-applet
 
 exec --no-startup-id autotiling
 exec --no-startup-id xrandr --output DP-2 --mode 1920x1080 --rate 240
@@ -71,7 +67,6 @@ bindsym $mod+e layout toggle split
 # toggle tiling / floating
 bindsym $mod+Shift+space floating toggle
 
-# focus the parent container bindsym $mod+a focus parent
 set $ws1 "1"
 set $ws2 "2"
 set $ws3 "3"

@@ -34,7 +34,7 @@ function mission_control:gotoSpace(space_id)
 	return mission_control_goto(self, space_id)
 end
 
--- binds mirror niri, with alt standing in for Mod as it does in aerospace.toml
+-- binds mirror niri, with alt standing in for Mod
 local mod = { "alt" }
 local mod_shift = { "alt", "shift" }
 

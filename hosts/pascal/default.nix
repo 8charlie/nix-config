@@ -20,8 +20,6 @@
     blacklistedKernelModules = ["i915" "tpm_tis" "tpm_crb"];
     kernelParams = [
       "module_blacklist=i915"
-      "systemd.show_status=auto"
-      "rd.udev.log_level=3"
       "pcie_aspm.policy=performance"
     ];
     initrd.systemd.emergencyAccess = false;

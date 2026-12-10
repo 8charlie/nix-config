@@ -44,7 +44,6 @@ hl.env("TERMINAL", "ghostty")
 -- STARTUP APPS
 -- ==================
 hl.on("hyprland.start", function()
-	hl.exec_cmd("wl-paste --watch cliphist store")
 	hl.exec_cmd("dms run -d")
 
 	hl.exec_cmd("firefox", { workspace = "1 silent" })
@@ -120,13 +119,6 @@ hl.config({
 -- LAYOUTS
 -- ==================
 hl.config({
-	dwindle = {
-		preserve_split = true,
-	},
-
-	master = {
-		mfact = 0.5,
-	},
 	scrolling = {
 		column_width = 0.49,
 		follow_focus = true,
@@ -165,45 +157,15 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	match = { class = [[^(org\.wezfurlong\.wezterm)$]] },
-	tile = true,
-})
-
-hl.window_rule({
 	match = { class = [[^(org\.gnome\.)]] },
 	rounding = 12,
 })
 
 hl.window_rule({
-	match = { class = [[^(org\.gnome\.)]] },
-	border_size = 0,
-})
-
-hl.window_rule({
-	match = { class = [[^(gnome-control-center)$]] },
-	tile = true,
-})
-hl.window_rule({
 	match = { class = [[^(pavucontrol)$]] },
 	tile = true,
 })
-hl.window_rule({
-	match = { class = [[^(nm-connection-editor)$]] },
-	tile = true,
-})
 
-hl.window_rule({
-	match = { class = [[^(gnome-calculator)$]] },
-	float = true,
-})
-hl.window_rule({
-	match = { class = [[^(galculator)$]] },
-	float = true,
-})
-hl.window_rule({
-	match = { class = [[^(blueman-manager)$]] },
-	float = true,
-})
 hl.window_rule({
 	match = { class = [[^(org\.gnome\.Nautilus)$]] },
 	float = true,
@@ -218,35 +180,10 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	match = { class = [[^(org\.wezfurlong\.wezterm)$]] },
-	border_size = 0,
-})
-hl.window_rule({
-	match = { class = [[^(Alacritty)$]] },
-	border_size = 0,
-})
-hl.window_rule({
-	match = { class = [[^(zen)$]] },
-	border_size = 0,
-})
-hl.window_rule({
-	match = { class = [[^(com\.mitchellh\.ghostty)$]] },
-	border_size = 0,
-})
-hl.window_rule({
-	match = { class = [[^(kitty)$]] },
-	border_size = 0,
-})
-
-hl.window_rule({
 	match = {
 		class = [[^(firefox)$]],
 		title = [[^(Picture-in-Picture)$]],
 	},
-	float = true,
-})
-hl.window_rule({
-	match = { class = [[^(zoom)$]] },
 	float = true,
 })
 

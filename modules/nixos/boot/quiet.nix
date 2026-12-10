@@ -1,8 +1,5 @@
-{inputs, ...}: {
-  imports = [
-    ./systemd-boot.nix
-    inputs.lanzaboote.nixosModules.lanzaboote
-  ];
+{
+  imports = [./systemd-boot.nix];
 
   boot = {
     loader = {

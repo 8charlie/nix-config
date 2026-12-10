@@ -8,7 +8,7 @@
 
   # dirs that only make sense on one platform; everything else is linked on both
   linuxOnly = ["hypr" "i3" "niri"];
-  darwinOnly = ["aerospace" "hammerspoon"];
+  darwinOnly = ["hammerspoon"];
   excluded =
     if pkgs.stdenv.isDarwin
     then linuxOnly

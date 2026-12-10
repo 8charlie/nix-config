@@ -7,7 +7,6 @@ return {
 			timeout_ms = 2000, -- Allow slower formatters to finish
 		},
 		formatters_by_ft = {
-			haskell = { "ormolu" },
 			python = { "ruff_format" },
 			nix = { "alejandra" },
 			rust = { "rustfmt" },
