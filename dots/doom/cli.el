@@ -9,5 +9,9 @@
   (dolist (re '(;; terminal-specific, wrong for a GUI/daemon Emacs
                 "^GHOSTTY_" "^TERM_PROGRAM" "^TMUX"
                 ;; set by tools that spawn shells (e.g. Claude Code), not by the login env
-                "^GIT_EDITOR$" "^AI_AGENT$" "^CLAUDE"))
+                "^GIT_EDITOR$" "^AI_AGENT$" "^CLAUDE"
+                ;; set by Emacs, Doom or their terminals (EMACS, EMACSLOADPATH,
+                ;; EMACS_VTERM_PATH, ...); the store paths in them go stale
+                ;; once garbage-collected
+                "^EMACS"))
     (add-to-list 'doom-env-deny re)))
