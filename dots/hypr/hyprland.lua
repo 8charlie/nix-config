@@ -417,7 +417,7 @@ hl.bind(mod .. " + SHIFT + minus", resize_percent(0, -0.10), { repeating = true 
 hl.bind(mod .. " + SHIFT + equal", resize_percent(0, 0.10), { repeating = true })
 
 -- === Screenshots ===
--- Flameshot, as in i3. Its GUI covers region select, full screen, copy and
+-- Flameshot: its GUI covers region select, full screen, copy and
 -- save (save path lives in ~/.config/flameshot/flameshot.ini).
 hl.bind(mod .. " + P", hl.dsp.exec_cmd("flameshot gui"))
 hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
