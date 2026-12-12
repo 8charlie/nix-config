@@ -2,11 +2,8 @@
   inputs,
   lib,
   pkgs,
-  unstable,
   ...
 }: {
-  imports = [../../common/unstable.nix];
-
   # Adds pkgs.claude-desktop, built against this system's nixpkgs.
   nixpkgs.overlays = [inputs.claude-desktop.overlays.default];
 
@@ -21,7 +18,7 @@
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
     alsa-utils
-    unstable.antigravity-cli
+    antigravity-cli
     appimage-run
     baobab
     bat
