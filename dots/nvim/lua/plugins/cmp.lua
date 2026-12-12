@@ -10,6 +10,10 @@ return {
 		config = function()
 			local cmp = require("cmp")
 			cmp.setup({
+				-- nvim-cmp binds no keys by default
+				mapping = cmp.mapping.preset.insert({
+					["<C-y>"] = cmp.mapping.confirm({ select = true }),
+				}),
 				sources = {
 					{ name = "nvim_lsp" },
 				},
