@@ -8,7 +8,7 @@
       compositor = {
         name = "niri";
       };
-      # use charlie's DankMaterialShell theme on the greeter
+      # use charlie's Dux Shell theme on the greeter
       configHome = "/home/charlie";
       logs = {
         save = true;

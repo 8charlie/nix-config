@@ -37,8 +37,8 @@ in `dots/` to `~`) as out-of-store symlinks into `~/.dotfiles/dots`. So:
   Platform-specific dirs go in `linuxOnly` / `darwinOnly`.
 - Apps that write state into their config dir are linked entry by entry
   instead (`linkEntries`; currently fish).
-- `dots/niri/dms/` and `dots/hypr/dms/` are written by DankMaterialShell and
-  gitignored.
+- `dots/niri/dms/` and `dots/hypr/dms/` are written by Dux Shell (formerly
+  DankMaterialShell, hence `dms`) and gitignored.
 
 ## Applying changes
 

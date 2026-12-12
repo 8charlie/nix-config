@@ -1,6 +1,6 @@
 result
 
-# DankMaterialShell writes generated snippets next to the compositor configs
+# Dux Shell writes generated snippets next to the compositor configs
 dots/niri/dms/
 dots/hypr/dms/
 
