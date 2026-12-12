@@ -1,7 +1,4 @@
-{
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   environment.sessionVariables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
@@ -29,7 +26,7 @@
     };
     # set default apps
     mime.defaultApplications = {
-      "inode/directory" = "nautilus.desktop";
+      "inode/directory" = "org.gnome.Nautilus.desktop";
       "image/png" = "feh.desktop";
       "image/jpeg" = "feh.desktop";
       "text/plain" = "nvim.desktop";
