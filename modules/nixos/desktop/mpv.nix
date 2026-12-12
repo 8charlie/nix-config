@@ -25,8 +25,9 @@
         save-position-on-quit = true;
         # ffmpeg options for googlevideo ([] keeps the commas in one value):
         # - retry 403: fresh URLs refuse requests for their first few seconds
-        # - retry 400: after a mid-stream redirect, ffmpeg 8.1 sends seeks to
-        #   the redirected server, which rejects them and the video track ends
+        # - retry 400: after a mid-stream redirect, ffmpeg's redirect cache
+        #   sends seeks to the redirected server, which rejects them and the
+        #   video track ends
         # - 10 MB ranges over one connection, like yt-dlp: a single open-ended
         #   request is throttled to ~1 Mbps and playback keeps stalling
         stream-lavf-o = "reconnect_on_http_error=[400,403],request_size=10485760,multiple_requests=1";

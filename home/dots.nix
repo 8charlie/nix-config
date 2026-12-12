@@ -10,7 +10,7 @@
   linuxOnly = ["hypr" "i3" "niri"];
   darwinOnly = ["hammerspoon"];
   excluded =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then linuxOnly
     else darwinOnly;
 

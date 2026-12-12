@@ -21,7 +21,7 @@
     '';
   };
 in
-  lib.mkIf pkgs.stdenv.isDarwin {
+  lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     # ~/.config/hammerspoon is a live symlink into dots/, so nothing pinned can
     # be linked inside it; init.lua reaches for these in ~/.local/share instead
     xdg.dataFile = {

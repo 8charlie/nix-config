@@ -10,7 +10,7 @@
   # Adds pkgs.claude-desktop, built against this system's nixpkgs.
   nixpkgs.overlays = [inputs.claude-desktop.overlays.default];
 
-  # unstable.zotero (below) runs on the Firefox ESR Zotero pins, packaged as
+  # zotero (below) runs on the Firefox ESR Zotero pins, packaged as
   # firefox-esr-<N>-bin-unwrapped. Zotero often keeps an ESR past its end of
   # life, when nixpkgs marks it insecure; accept it at any version, as Zotero's
   # own download does. Setting this makes nixpkgs ignore
@@ -28,28 +28,7 @@
     bluetui
     bluez
     bluez-tools
-    (bottles.override {
-      removeWarningPopup = true;
-      # bottles thinks it is offline, so first-run setup can't download a
-      # runner: usebottles.com's Cloudflare rejects pycurl's default
-      # User-Agent (403, error 1010) and ping.usebottles.com is down (522).
-      # Send the curl UA bottles already fakes elsewhere and probe the
-      # component repo instead. Drop once upstream is fixed.
-      bottles-unwrapped = bottles-unwrapped.overrideAttrs (old: {
-        postPatch =
-          (old.postPatch or "")
-          + ''
-            substituteInPlace \
-              bottles/backend/utils/connection.py \
-              bottles/backend/managers/repository.py \
-              bottles/backend/managers/installer.py \
-              bottles/backend/repos/repo.py \
-              --replace-fail 'c = pycurl.Curl()' 'c = pycurl.Curl(); c.setopt(pycurl.USERAGENT, "curl/7.79.1")'
-            substituteInPlace bottles/backend/utils/connection.py \
-              --replace-fail "https://ping.usebottles.com" "https://proxy.usebottles.com/repo/components/index.yml"
-          '';
-      });
-    })
+    (bottles.override {removeWarningPopup = true;})
     cargo
     chromium
     # Not claude-desktop-fhs: that runs the app under bwrap, and every Claude
@@ -104,9 +83,7 @@
     wget
     yazi
     zathura
-    # not 26.05's: that builds Zotero on nixpkgs' own firefox-esr, which kills
-    # it after most Connector saves (nixpkgs#561292)
-    unstable.zotero
+    zotero
     # Opens Zotero's PDFs in the Emacs daemon (pdf-tools) instead of Zotero's
     # reader. Zotero > Settings > General > "Open PDFs using" > Choose... >
     # /run/current-system/sw/bin/zotero-emacs. Zotero passes it only the file

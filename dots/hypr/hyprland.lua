@@ -380,8 +380,7 @@ local function resize_to_monitor()
 	}))
 end
 
--- Hyprland 0.55.4 lacks niri's expand-to-available-width; fill the column instead.
-hl.bind(mod .. " + CTRL + F", column_action("fit active", resize_to_monitor))
+hl.bind(mod .. " + CTRL + F", column_action("fit expand", resize_to_monitor))
 
 -- === Move/resize windows with mainMod + LMB/RMB and dragging ===
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), {

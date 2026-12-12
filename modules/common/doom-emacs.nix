@@ -1,22 +1,20 @@
 {
   lib,
   pkgs,
-  unstable,
   ...
 }: let
   # pgtk is the native Wayland build (niri/hyprland); it has no macOS backend,
   # so darwin takes the default build, which is the Cocoa one there
   baseEmacs =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then pkgs.emacs
     else pkgs.emacs-pgtk;
 
   # Build ghostel's native libghostty module from source rather than letting
   # `M-x ghostel-download-module' fetch an unverified binary from GitHub
-  # Releases. nixos-26.05 lacks Zig 0.17, so the Zig toolchain for this module
-  # comes from nixpkgs-unstable. The rev must match the ghostel pin in
-  # dots/doom/packages.el (and `version' its module version): bump them together.
-  ghostelModule = unstable.stdenv.mkDerivation (finalAttrs: {
+  # Releases. The rev must match the ghostel pin in dots/doom/packages.el (and
+  # `version' its module version): bump them together.
+  ghostelModule = pkgs.stdenv.mkDerivation (finalAttrs: {
     pname = "ghostel-module";
     version = "0.68.0";
     src = pkgs.fetchFromGitHub {
@@ -26,15 +24,15 @@
       hash = "sha256-HkvBuLGQIayE97UHECIAlcyXiCeR46DegN45wsnWieo=";
     };
 
-    zigDeps = unstable.zig_0_17.fetchDeps {
+    zigDeps = pkgs.zig_0_17.fetchDeps {
       inherit (finalAttrs) src pname version;
       fetchAll = true;
       hash = "sha256-3pDE8/KCzHR08VqAHJR6rdMOGARCyH0tc5UTOeCvs14=";
     };
 
     nativeBuildInputs =
-      [unstable.zig_0_17]
-      ++ lib.optionals unstable.stdenv.hostPlatform.isDarwin [unstable.xcbuild];
+      [pkgs.zig_0_17]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [pkgs.xcbuild];
 
     # No EMACS_INCLUDE_DIR: build.zig then uses ghostel's vendored
     # emacs-module.h, which keeps this derivation independent of the Emacs
@@ -93,8 +91,6 @@
     exec "$emacsdir/bin/doom" "$@"
   '';
 in {
-  imports = [./unstable.nix];
-
   environment.systemPackages = with pkgs;
     [
       emacs
@@ -114,7 +110,7 @@ in {
 
       direnv
     ]
-    ++ lib.optionals stdenv.isDarwin [coreutils-prefixed];
+    ++ lib.optionals stdenv.hostPlatform.isDarwin [coreutils-prefixed];
 
   fonts.packages = with pkgs.nerd-fonts; [
     blex-mono
