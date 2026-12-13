@@ -167,7 +167,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	match = { class = [[^(org\.gnome\.Nautilus)$]] },
+	match = { class = [[^(org\.kde\.dolphin)$]] },
 	float = true,
 })
 -- hl.window_rule({

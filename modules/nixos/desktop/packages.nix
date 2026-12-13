@@ -59,7 +59,6 @@
     librewolf
     lutris
     man-pages
-    nautilus
     nicotine-plus
     nix-search-cli
     nodejs

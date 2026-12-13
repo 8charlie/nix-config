@@ -118,13 +118,13 @@ window-rule {
 
 window-rule {
     match app-id="com.mitchellh.ghostty"
-    match app-id=r#"^org\.gnome\.Nautilus$"#
+    match app-id=r#"^org\.kde\.dolphin$"#
 	background-effect {
 		blur true
 	}
 }
 window-rule {
-    match app-id=r#"^org\.gnome\.Nautilus$"#
+    match app-id=r#"^org\.kde\.dolphin$"#
     //match app-id=r#"^steam$"#
     match app-id=r#"^xdg-desktop-portal$"#
     open-floating true

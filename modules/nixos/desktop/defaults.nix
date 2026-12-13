@@ -26,7 +26,7 @@
     };
     # set default apps
     mime.defaultApplications = {
-      "inode/directory" = "org.gnome.Nautilus.desktop";
+      "inode/directory" = "org.kde.dolphin.desktop";
       "image/png" = "feh.desktop";
       "image/jpeg" = "feh.desktop";
       "text/plain" = "nvim.desktop";
