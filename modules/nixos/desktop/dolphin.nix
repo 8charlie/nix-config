@@ -29,4 +29,7 @@
   };
 in {
   environment.systemPackages = [dolphin];
+
+  # preview and details in a popup when hovering a file
+  home-manager.users.charlie.qt.kde.settings.dolphinrc.General.ShowToolTips = true;
 }
