@@ -75,7 +75,11 @@
     unzip
     uv
     vim
-    (vscode.fhsWithPackages (ps: with ps; [zlib openssl.dev pkg-config]))
+    # The FHS sandbox passes in only listed parts of /etc, and /etc/ssl/cert.pem
+    # (see ../nix-ld.nix) isn't one; can go once nixpkgs' buildFHSEnv lists it.
+    ((vscode.fhsWithPackages (ps: with ps; [zlib openssl.dev pkg-config])).overrideAttrs (old: {
+      extraBwrapArgs = old.extraBwrapArgs ++ ["--symlink /.host-etc/ssl/cert.pem /etc/ssl/cert.pem"];
+    }))
     wget
     yazi
     zathura
