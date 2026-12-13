@@ -98,6 +98,13 @@
            evil-ghostel--escape-mode)))
     (funcall fn)))
 
+;; A fullscreen program (Claude Code, less, ...) keeps its history to itself, so
+;; in normal state have C-u / C-d page the program rather than the buffer.
+(map! :after evil-ghostel
+      :map evil-ghostel-mode-map
+      :n "C-u" (cmds! (ghostel-alt-screen-p) (cmd! (ghostel-send-key "prior")))
+      :n "C-d" (cmds! (ghostel-alt-screen-p) (cmd! (ghostel-send-key "next"))))
+
 ;; British English spell checking in text modes (markdown, latex, org, ...), as
 ;; in the neovim ftplugins. `z=' corrects, `zg' adds a word, `]s' / `[s' jump.
 (setq ispell-dictionary "en_GB")
