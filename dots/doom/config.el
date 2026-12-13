@@ -224,6 +224,29 @@ False in claude-code-ide's buffers, which run `claude' with no shell."
     (+claude-code-term-mode 1)
     (evil-normalize-keymaps)))  ; so evil sees the mode's S-RET straight away
 
+;; On trial beside claude-code-ide: talks to Claude over ACP, so the conversation
+;; is an ordinary buffer rather than a terminal. `SPC o C' starts or toggles this
+;; project's shell, taking the region along; `C-u SPC o C' starts another.
+(use-package! agent-shell
+  :defer t
+  :init
+  (setq agent-shell-preferred-agent-config 'claude-code
+        agent-shell-display-action
+        '((display-buffer-reuse-window display-buffer-in-direction)
+          (direction . right)
+          (window-width . 90))
+        ;; open files in another window, so the conversation stays in view
+        agent-shell-file-display-action
+        '((display-buffer-reuse-window display-buffer-use-some-window)
+          (inhibit-same-window . t)))
+  (map! :leader :desc "Agent shell" "o C" #'agent-shell)
+  :config
+  ;; Let the diff review's own keys (y, n, p, q, RET) through evil. Its `q' kills
+  ;; the buffer, which is what prompts to accept or reject; evil-collection's
+  ;; diff-mode keys would only bury it.
+  (evil-make-overriding-map agent-shell-diff-mode-map 'normal)
+  (add-hook! 'agent-shell-diff-mode-hook (evil-collection-diff-mode -1)))
+
 
 ;;
 ;;; Keybinds

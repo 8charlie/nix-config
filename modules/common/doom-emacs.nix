@@ -109,6 +109,9 @@ in {
       languagetool
 
       direnv
+
+      # agent-shell's Claude adapter (dots/doom/config.el)
+      claude-agent-acp
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [coreutils-prefixed];
 
