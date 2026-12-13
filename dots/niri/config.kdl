@@ -129,9 +129,9 @@ window-rule {
     match app-id=r#"^xdg-desktop-portal$"#
     open-floating true
 }
-// yazi file chooser for save/open dialogs (modules/nixos/desktop/filechooser.nix)
+// KDE file dialog for save/open dialogs (modules/nixos/desktop/filechooser.nix)
 window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty\.filechooser$"#
+    match app-id=r#"^org\.freedesktop\.impl\.portal\.desktop\.kde$"#
     open-floating true
     open-focused true
     default-column-width { proportion 0.6; }

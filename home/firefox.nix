@@ -25,7 +25,7 @@
       DisablePocket = true;
       DisableFirefoxAccounts = true;
       DontCheckDefaultBrowser = true;
-      # use the xdg portal's file dialog (yazi, see
+      # use the xdg portal's file dialog (KDE's, see
       # modules/nixos/desktop/filechooser.nix) rather than GTK's own; outside
       # flatpak/snap firefox otherwise only does so with GTK_USE_PORTAL=1.
       # Ignored on macOS.

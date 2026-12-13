@@ -178,6 +178,10 @@ hl.window_rule({
 	match = { class = [[^(xdg-desktop-portal)$]] },
 	float = true,
 })
+hl.window_rule({
+	match = { class = [[^(org\.freedesktop\.impl\.portal\.desktop\.kde)$]] },
+	float = true,
+})
 
 hl.window_rule({
 	match = {
