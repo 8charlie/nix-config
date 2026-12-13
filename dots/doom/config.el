@@ -49,7 +49,7 @@
 (setq-default ghostel-shell (executable-find "fish")
               explicit-shell-file-name (executable-find "fish"))
 
-;; Programs Emacs starts itself (claude-code-ide, compile, ...) skip fish's
+;; Programs Emacs starts itself (agent-shell, compile, ...) skip fish's
 ;; ghostel block, so point their EDITOR at this Emacs too; `:wq' (or `C-x #')
 ;; hands the text back.
 (setenv "EDITOR" "emacsclient")
@@ -82,8 +82,7 @@
   (setq evil-ghostel-escape 'terminal))
 
 (defun +ghostel-shell-at-prompt-p ()
-  "Non-nil if this terminal is a shell at its prompt, with nothing running.
-False in claude-code-ide's buffers, which run `claude' with no shell."
+  "Non-nil if this terminal is a shell at its prompt, with nothing running."
   (and (bound-and-true-p ghostel--pid)
        (member (alist-get 'comm (process-attributes ghostel--pid))
                '("fish" "bash" "zsh" "sh"))
@@ -192,41 +191,9 @@ False in claude-code-ide's buffers, which run `claude' with no shell."
 ;;
 ;;; Claude Code
 
-;; claude-code-ide runs the `claude' CLI in a ghostel side window and serves
-;; Emacs to it over MCP, so it sees the current file and selection and can use
-;; xref, imenu, the project and diagnostics. `SPC o c' opens its menu (start,
-;; resume, toggle the window, send the region, ...).
-(use-package! claude-code-ide
-  :defer t
-  :init
-  (setq claude-code-ide-terminal-backend 'ghostel
-        ;; nil: follow `evil-ghostel-escape' above rather than its own `evil'
-        claude-code-ide-ghostel-evil-escape nil)
-  (map! :leader :desc "Claude Code" "o c" #'claude-code-ide-menu)
-  :config
-  (claude-code-ide-emacs-tools-setup)
-
-  ;; claude-code-ide binds its keys with `local-set-key', but every ghostel
-  ;; buffer shares one keymap, so after the first session they reached every
-  ;; terminal (`C-<escape>' in a shell sent Esc to Claude), while in insert
-  ;; state Doom's own S-RET shadowed its newline key. Bind them in a minor mode
-  ;; on Claude's own buffers instead, with S-RET in evil's states so it wins.
-  (defvar-keymap +claude-code-term-mode-map
-    "C-<escape>" #'claude-code-ide-send-escape
-    "C-c C-x"    #'claude-code-ide-clear-selection)
-  (define-minor-mode +claude-code-term-mode
-    "Claude Code's terminal keys, in claude-code-ide's buffers only."
-    :keymap +claude-code-term-mode-map)
-  (map! :map +claude-code-term-mode-map
-        :in "S-<return>" #'claude-code-ide-insert-newline)
-  (defadvice! +claude-code-term-keys-a ()
-    :override #'claude-code-ide--setup-terminal-keybindings
-    (+claude-code-term-mode 1)
-    (evil-normalize-keymaps)))  ; so evil sees the mode's S-RET straight away
-
-;; On trial beside claude-code-ide: talks to Claude over ACP, so the conversation
-;; is an ordinary buffer rather than a terminal. `SPC o C' starts or toggles this
-;; project's shell, taking the region along; `C-u SPC o C' starts another.
+;; agent-shell talks to Claude over ACP, so the conversation is an ordinary buffer
+;; rather than a terminal. `SPC o C' starts or toggles this project's shell,
+;; taking the region along; `C-u SPC o C' starts another.
 (use-package! agent-shell
   :defer t
   :init
