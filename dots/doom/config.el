@@ -10,7 +10,7 @@
 ;; prose in IBM Plex Sans; code blocks, tables and markup stay monospaced
 (add-hook! (org-mode markdown-mode) #'mixed-pitch-mode)
 
-(setq doom-theme 'doom-one
+(setq doom-theme 'doom-gruvbox
       ;; relative line numbers, as in neovim
       display-line-numbers-type 'relative)
 
