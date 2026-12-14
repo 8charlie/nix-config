@@ -164,10 +164,33 @@
 (add-hook 'pdf-view-mode-hook #'auto-revert-mode)
 (setq auto-revert-interval 1)
 
-;; Recolor PDFs to the theme like zathura's recolor: white becomes the
-;; background, black the foreground, and colored figures keep their hue.
-;; `zm' toggles it.
+;; Recolor PDFs to the theme: white becomes the background, black the
+;; foreground, and colored ink the theme's accents. Pages that are already
+;; dark are left alone. `zm' toggles it.
 (add-hook 'pdf-view-mode-hook #'pdf-view-midnight-minor-mode)
+
+;; The accents go to epdfinfo as :render/palette, which only the patched build
+;; in modules/common/doom-emacs.nix knows; an unpatched one rejects it, so this
+;; retries without and PDFs keep their own hues.
+(defadvice! +pdf-theme-palette-a (fn &rest args)
+  :around #'pdf-info-setoptions
+  (let* ((args (copy-sequence args))
+         (usecolors (cdr (memq :render/usecolors args))))
+    ;; Doom's theme-change refresh passes t, which `pdf-info-setoptions' would
+    ;; send as 0 and so turn recoloring off, until Doom passes a number.
+    (when (eq (car usecolors) t)
+      (setcar usecolors (if pdf-view-midnight-invert 2 1)))
+    (if (not (eql (car usecolors) 2))
+        (apply fn args)
+      (let ((accents (mapcar #'doom-color
+                             '(red orange yellow green cyan blue violet))))
+        (condition-case nil
+            (apply fn (append args
+                              (list :render/palette
+                                    (if (memq nil accents)
+                                        ""
+                                      (string-join accents " ")))))
+          (error (apply fn args)))))))
 
 
 ;;
