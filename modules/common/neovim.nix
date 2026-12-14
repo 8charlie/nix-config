@@ -25,5 +25,8 @@
   ];
 
   # defaultEditor = true, spelled portably
-  environment.variables.EDITOR = "nvim";
+  environment.variables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
+  };
 }

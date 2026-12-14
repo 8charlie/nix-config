@@ -1,7 +1,5 @@
 {pkgs, ...}: {
   environment.sessionVariables = {
-    EDITOR = "nvim";
-    VISUAL = "nvim";
     BROWSER = "firefox";
 
     XDG_DOWNLOAD_DIR = "$HOME/Downloads";
