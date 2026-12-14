@@ -1,0 +1,310 @@
+diff --git a/server/epdfinfo.c b/server/epdfinfo.c
+index 6ad59c6..ef87f47 100644
+--- a/server/epdfinfo.c
++++ b/server/epdfinfo.c
+@@ -481,10 +481,119 @@ static inline gboolean color_equal(struct color a, struct color b)
+   return (a.r == b.r && a.g == b.g && a.b == b.b);
+ }
+ 
++/* The colors documents typically draw in, in the palette's role order. */
++static const struct color palette_sources[PALETTE_SIZE] = {
++  {.r = 0xe0 / 255., .g = 0x00 / 255., .b = 0x00 / 255.},
++  {.r = 0xff / 255., .g = 0x80 / 255., .b = 0x00 / 255.},
++  {.r = 0xff / 255., .g = 0xc0 / 255., .b = 0x00 / 255.},
++  {.r = 0x00 / 255., .g = 0xa0 / 255., .b = 0x00 / 255.},
++  {.r = 0x00 / 255., .g = 0xb0 / 255., .b = 0xb0 / 255.},
++  {.r = 0x00 / 255., .g = 0x60 / 255., .b = 0xe0 / 255.},
++  {.r = 0xa0 / 255., .g = 0x20 / 255., .b = 0xc0 / 255.},
++};
++
++/* A monotone warp of the Oklab hue circle that takes each source color to
++   its accent, interpolating hue, lightness and chroma between neighbours, so
++   distinct source hues stay distinct.  Knots are sorted by source hue. */
++typedef struct
++{
++  double src_hue[PALETTE_SIZE];
++  double hue[PALETTE_SIZE];     /* increasing, may pass 2 pi */
++  double l[PALETTE_SIZE];
++  double c[PALETTE_SIZE];
++} hue_map_t;
++
++static double
++hue_of (struct color lab)
++{
++  double h = atan2 (lab.b, lab.a);
++  return h < 0 ? h + 2 * M_PI : h;
++}
++
++static void
++hue_map_init (hue_map_t *map, const palette_t *palette)
++{
++  int order[PALETTE_SIZE];
++  double src_hue[PALETTE_SIZE];
++  int i, k;
++
++  for (i = 0; i < PALETTE_SIZE; i++)
++    {
++      src_hue[i] = hue_of (rgb2oklab (palette_sources[i]));
++      for (k = i; k > 0 && src_hue[order[k - 1]] > src_hue[i]; k--)
++        order[k] = order[k - 1];
++      order[k] = i;
++    }
++
++  for (k = 0; k < PALETTE_SIZE; k++)
++    {
++      const PopplerColor *pc = &palette->colors[order[k]];
++      struct color acc = rgb2oklab ((struct color) {
++          .r = pc->red / 65535., .g = pc->green / 65535., .b = pc->blue / 65535.
++        });
++      double h = hue_of (acc);
++
++      if (k > 0)
++        {
++          double step = fmod (h - map->hue[k - 1], 2 * M_PI);
++          h = map->hue[k - 1] + (step < 0 ? step + 2 * M_PI : step);
++        }
++      map->src_hue[k] = src_hue[order[k]];
++      map->hue[k] = h;
++      map->l[k] = acc.l;
++      map->c[k] = hypot (acc.a, acc.b);
++    }
++}
++
++static struct color
++hue_map_apply (const hue_map_t *map, double h)
++{
++  int k = 0;
++  while (k < PALETTE_SIZE && map->src_hue[k] <= h)
++    k++;
++
++  const int i0 = (k + PALETTE_SIZE - 1) % PALETTE_SIZE;
++  const int i1 = k % PALETTE_SIZE;
++  /* The segment from the last knot round to the first wraps. */
++  const double turn0 = k == 0 ? 2 * M_PI : 0;
++  const double turn1 = k == PALETTE_SIZE ? 2 * M_PI : 0;
++  const double x0 = map->src_hue[i0] - turn0, x1 = map->src_hue[i1] + turn1;
++  const double t = (h - x0) / (x1 - x0);
++  const double hue = (map->hue[i0] - turn0
++                      + t * (map->hue[i1] + turn1 - map->hue[i0] + turn0));
++  const double c = map->c[i0] + t * (map->c[i1] - map->c[i0]);
++
++  return (struct color) {
++    .l = map->l[i0] + t * (map->l[i1] - map->l[i0]),
++    .a = c * cos (hue),
++    .b = c * sin (hue)
++  };
++}
++
++/* Mean Oklab lightness over a grid of samples. */
++static double
++image_mean_lightness (const unsigned char *image, int width, int height,
++                      int rowstride)
++{
++  double sum = 0;
++  int n = 0;
++  int x, y;
++
++  for (y = 0; y < height; y += 8)
++    for (x = 0; x < width; x += 8, n++)
++      {
++        const unsigned char *data = image + y * rowstride + 4 * x;
++        sum += rgb2oklab ((struct color) {
++            .r = data[2] / 255., .g = data[1] / 255., .b = data[0] / 255.
++          }).l;
++      }
++  return sum / n;
++}
++
+ static void
+ image_recolor (cairo_surface_t * surface, const PopplerColor * fg,
+-               const PopplerColor * bg, int usecolors,
+-               double gamma, int gammabeforeinvert)
++               const PopplerColor * bg, const palette_t * palette,
++               int usecolors, double gamma, int gammabeforeinvert)
+ {
+   /* Performs one of two kinds of image recoloring depending on the value of usecolors:
+ 
+@@ -500,6 +609,10 @@ image_recolor (cairo_surface_t * surface, const PopplerColor * fg,
+           black to the specified background and foreground as above, but mixes
+           hue/saturation with the background color.  This preserves hue but is
+           more expensive.
++
++          With a palette, colored ink instead takes the palette's accents
++          (see hue_map_t), and a page that is already mostly dark is left
++          alone, since inverting it would make it brighter.
+   */
+ 
+   const unsigned int page_width = cairo_image_surface_get_width (surface);
+@@ -580,6 +693,15 @@ image_recolor (cairo_surface_t * surface, const PopplerColor * fg,
+         struct color oklab_fg = rgb2oklab(rgb_fg);
+         struct color oklab_bg = rgb2oklab(rgb_bg);
+ 
++        hue_map_t map;
++        if (palette->set)
++          {
++            if (image_mean_lightness (image, page_width, page_height,
++                                      rowstride) < 0.5)
++              break;
++            hue_map_init (&map, palette);
++          }
++
+         unsigned int y;
+         for (y = 0; y < page_height * rowstride; y += rowstride)
+           {
+@@ -614,6 +736,18 @@ image_recolor (cairo_surface_t * surface, const PopplerColor * fg,
+                     struct color oklab = rgb2oklab(rgb);
+                     precomputed_rgb = rgb;
+ 
++                    /* Paper and black ink take the neutral mapping below and
++                       saturated ink the accent; pale tints stay faint. */
++                    struct color ink;
++                    double ink_weight = 0.0;
++                    if (palette->set)
++                      {
++                        ink = hue_map_apply (&map, hue_of (oklab));
++                        ink_weight = clamp (hypot (oklab.a, oklab.b) / 0.12,
++                                            0.0, 1.0);
++                        oklab.a = oklab.b = 0.0;
++                      }
++
+                     /* Invert the perceived lightness, and scales it */
+                     double l = oklab.l;
+                     double inv_l = 1.0 - l;
+@@ -638,6 +772,13 @@ image_recolor (cairo_surface_t * surface, const PopplerColor * fg,
+                     oklab.a = (oklab.a + oklab_bg.a * l + oklab_fg.a * inv_l);
+                     oklab.b = (oklab.b + oklab_bg.b * l + oklab_fg.b * inv_l);
+ 
++                    if (palette->set)
++                      {
++                        oklab.l += ink_weight * (ink.l - oklab.l);
++                        oklab.a += ink_weight * (ink.a - oklab.a);
++                        oklab.b += ink_weight * (ink.b - oklab.b);
++                      }
++
+                     rgb = oklab2rgb(oklab);
+ 
+                     precomputed_inv_rgb = rgb;
+@@ -723,8 +864,9 @@ image_render_page(PopplerDocument *pdf, PopplerPage *page,
+   cairo_paint (cr);
+ 
+   if (options && (options->usecolors))
+-    image_recolor (surface, &options->fg, &options->bg, options->usecolors,
+-                   options->gamma, options->gammabeforeinvert);
++    image_recolor (surface, &options->fg, &options->bg, &options->palette,
++                   options->usecolors, options->gamma,
++                   options->gammabeforeinvert);
+ 
+   cairo_destroy (cr);
+ 
+@@ -1193,9 +1335,33 @@ command_arg_parse_arg (const epdfinfo_t *ctx, const char *arg,
+         cerror_if_not ((strlen (arg) == 7
+                         && 3 == sscanf (arg, "#%2x%2x%2x", &r, &g, &b)),
+                        error_msg, "Invalid color: %s", arg);
+-        cmd_arg->value.color.red = r << 8;
+-        cmd_arg->value.color.green = g << 8;
+-        cmd_arg->value.color.blue = b << 8;
++        /* 257, not 256, takes 0xff to 0xffff, so that recoloring lands
++           exactly on these colors. */
++        cmd_arg->value.color.red = r * 257;
++        cmd_arg->value.color.green = g * 257;
++        cmd_arg->value.color.blue = b * 257;
++      }
++      break;
++    case ARG_PALETTE:
++      {
++        /* Empty, or PALETTE_SIZE colors separated by single spaces. */
++        palette_t *p = &cmd_arg->value.palette;
++        int i;
++
++        p->set = *arg != '\0';
++        cerror_if_not (! p->set || strlen (arg) == PALETTE_SIZE * 8 - 1,
++                       error_msg, "Invalid palette: %s", arg);
++        for (i = 0; p->set && i < PALETTE_SIZE; i++)
++          {
++            const char *c = arg + 8 * i;
++            guint r,g,b;
++            cerror_if_not ((3 == sscanf (c, "#%2x%2x%2x", &r, &g, &b)
++                            && (c[7] == ' ' || c[7] == '\0')),
++                           error_msg, "Invalid palette: %s", arg);
++            p->colors[i].red = r * 257;
++            p->colors[i].green = g * 257;
++            p->colors[i].blue = b * 257;
++          }
+       }
+       break;
+     case ARG_INVALID:
+@@ -1318,6 +1484,17 @@ command_arg_print(const command_arg_t *arg)
+                 c->green >> 8, c->blue >> 8);
+         break;
+       }
++    case ARG_PALETTE:
++      {
++        int i;
++        for (i = 0; arg->value.palette.set && i < PALETTE_SIZE; i++)
++          {
++            const PopplerColor *c = &arg->value.palette.colors[i];
++            printf ("%s#%.2x%.2x%.2x", i ? " " : "", c->red >> 8,
++                    c->green >> 8, c->blue >> 8);
++          }
++        break;
++      }
+     case ARG_REST:
+       {
+         int i;
+@@ -1350,6 +1527,7 @@ command_arg_type_size(command_arg_type_t type)
+     case ARG_EDGES_OR_POSITION: /* fall */
+     case ARG_EDGES: return sizeof (arg.value.rectangle);
+     case ARG_COLOR: return sizeof (arg.value.color);
++    case ARG_PALETTE: return sizeof (arg.value.palette);
+     case ARG_REST: return sizeof (arg.value.rest);
+     default:
+       internal_error ("switch fell through");
+@@ -3698,6 +3876,7 @@ const document_option_t document_options [] =
+     DEC_DOPT (":render/printed", ARG_BOOL, render.printed),
+     DEC_DOPT (":render/foreground", ARG_COLOR, render.fg),
+     DEC_DOPT (":render/background", ARG_COLOR, render.bg),
++    DEC_DOPT (":render/palette", ARG_PALETTE, render.palette),
+     DEC_DOPT (":render/gamma", ARG_DOUBLE, render.gamma),
+     DEC_DOPT (":render/gammabeforeinvert", ARG_BOOL, render.gammabeforeinvert),
+   };
+diff --git a/server/epdfinfo.h b/server/epdfinfo.h
+index ed6abd1..64ceefe 100644
+--- a/server/epdfinfo.h
++++ b/server/epdfinfo.h
+@@ -174,6 +174,7 @@ typedef enum
+     ARG_EDGES,
+     ARG_EDGES_OR_POSITION,
+     ARG_COLOR,
++    ARG_PALETTE,
+     ARG_REST
+   } command_arg_type_t;
+ 
+@@ -184,9 +185,20 @@ typedef struct
+   size_t offset;
+ } document_option_t;
+ 
++/* Theme accents in the roles red, orange, yellow, green, cyan, blue and
++   violet.  Unset means usecolors 2 keeps the source hues. */
++#define PALETTE_SIZE 7
++
++typedef struct
++{
++  gboolean set;
++  PopplerColor colors[PALETTE_SIZE];
++} palette_t;
++
+ typedef struct
+ {
+   PopplerColor bg, fg;
++  palette_t palette;
+   gboolean usecolors;
+   gboolean printed;
+   gboolean gammabeforeinvert;
+@@ -223,6 +235,7 @@ typedef struct
+     document_t *doc;
+     gdouble edge;
+     PopplerColor color;
++    palette_t palette;
+     PopplerRectangle rectangle;
+ #ifdef HAVE_POPPLER_ANNOT_MARKUP
+     PopplerQuadrilateral quadrilateral;

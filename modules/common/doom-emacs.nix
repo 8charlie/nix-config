@@ -90,9 +90,15 @@
   # `pdf-tools-install' can't compile it on NixOS. Extract just the prebuilt
   # binary onto PATH so pdf-info finds it via `executable-find' without putting
   # nixpkgs's pdf-tools Elisp on load-path alongside straight's copy.
+  # The patch adds :render/palette, which maps colored ink to the theme's
+  # accents in midnight mode (dots/doom/config.el); drop it if pdf-tools
+  # gains a palette mode upstream.
+  pdfTools = pkgs.emacsPackages.pdf-tools.overrideAttrs (old: {
+    patches = old.patches or [] ++ [./epdfinfo-palette.patch];
+  });
   epdfinfo = pkgs.runCommand "epdfinfo" {} ''
     mkdir -p $out/bin
-    ln -s ${pkgs.emacsPackages.pdf-tools}/share/emacs/site-lisp/elpa/pdf-tools-*/epdfinfo $out/bin/epdfinfo
+    ln -s ${pdfTools}/share/emacs/site-lisp/elpa/pdf-tools-*/epdfinfo $out/bin/epdfinfo
   '';
 
   # Doom itself lives outside the store in ~/.config/emacs, where it keeps its
