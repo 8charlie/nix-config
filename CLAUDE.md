@@ -58,8 +58,8 @@ Charlie applies changes, since they need sudo:
 - Build lovelace with `nix build .#nixosConfigurations.lovelace.config.system.build.toplevel -o <path>`,
   then `nix store diff-closures /run/current-system <path>` shows exactly which
   packages change.
-- Nix formatting: `alejandra --check <files>` (the generated `hardware.nix`
-  files are exempt).
+- `nix flake check` checks formatting and evaluates the NixOS hosts; `nix fmt`
+  fixes formatting (the generated `hardware.nix` files are excluded).
 - niri: `niri validate -c <file>`; copy `~/.config/niri/dms` next to the file
   first, for its include.
 - Lua (Hyprland, nvim, Hammerspoon) has no interpreter on PATH:

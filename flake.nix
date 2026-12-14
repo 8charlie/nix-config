@@ -32,10 +32,14 @@
   };
 
   outputs = inputs @ {
+    self,
     nixpkgs,
     nix-darwin,
     ...
   }: let
+    forSystems = f:
+      nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-darwin"]
+      (system: f nixpkgs.legacyPackages.${system});
     mkNixos = host:
       nixpkgs.lib.nixosSystem {
         specialArgs = {inherit inputs;};
@@ -52,5 +56,24 @@
       pascal = mkNixos ./hosts/pascal;
     };
     darwinConfigurations.m5 = mkDarwin ./hosts/m5;
+
+    # `nix fmt` formats the whole repo except the generated hardware.nix files.
+    # alejandra only matches excludes against paths under `.`, so it runs from
+    # the flake root.
+    formatter = forSystems (pkgs:
+      pkgs.writeShellScriptBin "fmt" ''
+        cd "''${PRJ_ROOT:-.}"
+        exec ${pkgs.lib.getExe pkgs.alejandra} \
+          --exclude ./hosts/lovelace/hardware.nix \
+          --exclude ./hosts/pascal/hardware.nix \
+          "$@" .
+      '');
+
+    checks = forSystems (pkgs: {
+      formatting = pkgs.runCommand "formatting" {} ''
+        PRJ_ROOT=${self} ${pkgs.lib.getExe self.formatter.${pkgs.stdenv.hostPlatform.system}} --check
+        touch $out
+      '';
+    });
   };
 }
