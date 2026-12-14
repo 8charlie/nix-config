@@ -164,6 +164,11 @@
 (add-hook 'pdf-view-mode-hook #'auto-revert-mode)
 (setq auto-revert-interval 1)
 
+;; Recolor PDFs to the theme like zathura's recolor: white becomes the
+;; background, black the foreground, and colored figures keep their hue.
+;; `zm' toggles it.
+(add-hook 'pdf-view-mode-hook #'pdf-view-midnight-minor-mode)
+
 
 ;;
 ;;; Formatting
