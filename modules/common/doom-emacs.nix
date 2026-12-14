@@ -10,17 +10,33 @@
     then pkgs.emacs
     else pkgs.emacs-pgtk;
 
+  # The module must match the Elisp Doom installs, so its rev is read from the
+  # :pin in dots/doom/packages.el.
+  packagesEl = builtins.readFile ../../dots/doom/packages.el;
+  pinOf = pkg: let
+    m = builtins.match ''.*\(package! ${pkg} :pin "([0-9a-f]{40})"\).*'' packagesEl;
+  in
+    if m == null
+    then throw "dots/doom/packages.el has no :pin for ${pkg}"
+    else builtins.head m;
+  ghostelRev =
+    lib.throwIfNot (pinOf "evil-ghostel" == pinOf "ghostel")
+    "dots/doom/packages.el pins ghostel and evil-ghostel to different revs"
+    (pinOf "ghostel");
+
   # Build ghostel's native libghostty module from source rather than letting
   # `M-x ghostel-download-module' fetch an unverified binary from GitHub
-  # Releases. The rev must match the ghostel pin in dots/doom/packages.el (and
-  # `version' its module version): bump them together.
+  # Releases. The rev is in both fetchers' names (src's, and zigDeps' through
+  # `version'), so a new pin fails on their hashes instead of silently reusing
+  # the old fetch.
   ghostelModule = pkgs.stdenv.mkDerivation (finalAttrs: {
     pname = "ghostel-module";
-    version = "0.68.0";
+    version = builtins.substring 0 7 ghostelRev;
     src = pkgs.fetchFromGitHub {
+      name = "ghostel-${ghostelRev}-source";
       owner = "dakra";
       repo = "ghostel";
-      rev = "5e84f96b8c157d407b4dde0e0d53cefd50af9675";
+      rev = ghostelRev;
       hash = "sha256-HkvBuLGQIayE97UHECIAlcyXiCeR46DegN45wsnWieo=";
     };
 
