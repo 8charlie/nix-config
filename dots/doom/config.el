@@ -205,6 +205,8 @@
   :defer t
   :init
   (setq agent-shell-preferred-agent-config 'claude-code
+        ;; replay a resumed chat in full; the default shows only its title
+        agent-shell-session-restore-verbosity 'full
         agent-shell-display-action
         '((display-buffer-reuse-window display-buffer-in-direction)
           (direction . right)
