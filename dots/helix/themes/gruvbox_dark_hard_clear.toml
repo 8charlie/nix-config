@@ -1,0 +1,3 @@
+# let ghostty's translucent background show through
+inherits = "gruvbox_dark_hard"
+"ui.background" = {}

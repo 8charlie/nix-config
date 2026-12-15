@@ -1,0 +1,23 @@
+theme = "gruvbox_dark_hard_clear"
+
+[editor]
+line-number = "relative"
+bufferline = "multiple"
+color-modes = true
+end-of-line-diagnostics = "hint"
+
+[editor.inline-diagnostics]
+cursor-line = "warning"
+
+[editor.cursor-shape]
+insert = "bar"
+select = "underline"
+
+[editor.file-picker]
+hidden = false
+
+[keys.normal]
+tab = "goto_next_buffer"
+S-tab = "goto_previous_buffer"
+C-d = ["page_cursor_half_down", "align_view_center"]
+C-u = ["page_cursor_half_up", "align_view_center"]

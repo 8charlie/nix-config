@@ -1,0 +1,19 @@
+[language-server.basedpyright.config.basedpyright.analysis]
+typeCheckingMode = "standard" # default "recommended" is too strict
+
+[[language]]
+name = "python"
+language-servers = ["basedpyright", "ruff"]
+auto-format = true
+
+[[language]]
+name = "nix"
+language-servers = ["nil"]
+formatter = {command = "alejandra", args = ["--quiet", "-"]}
+auto-format = true
+
+[[language]]
+name = "latex"
+# -g /dev/null: otherwise latexindent leaves an indent.log in the working directory
+formatter = {command = "latexindent", args = ["-g", "/dev/null"]}
+auto-format = true
