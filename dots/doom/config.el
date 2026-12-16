@@ -296,3 +296,6 @@
       :n ",j" #'evil-window-down
       :n ",k" #'evil-window-up
       :n ",l" #'evil-window-right)
+
+;; window commands from insert state too; costs C-w's delete-word (C-<backspace> still does it)
+(map! :i "C-w" #'evil-window-map)
