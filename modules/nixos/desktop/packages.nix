@@ -56,7 +56,6 @@
     gtk3
     gtk4
     htop
-    librewolf
     lutris
     man-pages
     nicotine-plus
