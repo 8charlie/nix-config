@@ -198,11 +198,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796824658,
-        "narHash": "sha256-E9fvzH9WOCrIgEpL6HKm1/OmIH5pUanAuxDoaralRMg=",
+        "lastModified": 1797250846,
+        "narHash": "sha256-ubhNDHiP8b8a+TUCPPnJZH2XCEqNUOdQN23raQKowe8=",
         "owner": "8charlie",
         "repo": "tube",
-        "rev": "669908cddeee98360ab43d7f78caa40db429426a",
+        "rev": "4e91308efef11a13ee7a9ac4afa1dc51a50f2b42",
         "type": "github"
       },
       "original": {
