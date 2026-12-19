@@ -31,6 +31,36 @@
           :fringe-width 8))
   (spacious-padding-mode 1))
 
+;; Always list the workspaces along the top of the frame, rather than only in the
+;; echo area after switching. This is the built-in tab bar showing workspaces in
+;; place of its own tabs; click one to switch to it.
+(defun +workspaces-tab-bar-format ()
+  "Return a tab bar item for each workspace, highlighting the current one."
+  (when (bound-and-true-p persp-mode)
+    (let ((current (+workspace-current-name)))
+      (append
+       (seq-map-indexed
+        (lambda (name i)
+          `(,(intern (format "workspace-%d" i))
+            menu-item
+            ,(propertize (format " %d %s " (1+ i) name)
+                         'face (if (equal name current)
+                                   '+workspace-tab-selected-face
+                                 '+workspace-tab-face))
+            ,(cmd! (+workspace-switch name))
+            :help ,(format "Switch to workspace %s" name)))
+        (+workspace-list-names))
+       ;; the last item's background fills the rest of the bar
+       `((workspace-end menu-item ,(propertize " " 'face 'default) ignore))))))
+
+(after! persp-mode
+  (setq tab-bar-format '(+workspaces-tab-bar-format))
+  ;; renaming or killing a workspace doesn't redraw the bar by itself
+  (add-hook! 'persp-names-cache-changed-functions
+    (defun +workspaces-redraw-tab-bar-h (&rest _)
+      (force-mode-line-update t)))
+  (tab-bar-mode 1))
+
 (setq org-directory "~/org/")
 
 ;; render inline LaTeX in org files on open; org-fragtog shows the source while

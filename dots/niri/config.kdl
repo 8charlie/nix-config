@@ -162,7 +162,7 @@ window-rule {
 
 binds {
 	// === App Binds ===
-    Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty" "-e" "tmux"; }
+    Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
     
     // === Window Management ===
     Mod+Q repeat=false { close-window; }

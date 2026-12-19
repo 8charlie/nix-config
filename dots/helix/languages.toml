@@ -1,5 +1,21 @@
 [language-server.basedpyright.config.basedpyright.analysis]
-typeCheckingMode = "standard" # default "recommended" is too strict
+typeCheckingMode = "standard" 
+
+[language-server.harper-ls]
+command = "harper-ls"
+args = ["--stdio"]
+
+[language-server.harper-ls.config.harper-ls]
+dialect = "British"
+
+# build on save and show the line in zathura, as vimtex did
+[language-server.texlab.config.texlab.build]
+onSave = true
+forwardSearchAfter = true
+
+[language-server.texlab.config.texlab.forwardSearch]
+executable = "zathura"
+args = ["--synctex-forward", "%l:1:%f", "%p"]
 
 [[language]]
 name = "python"
@@ -14,6 +30,15 @@ auto-format = true
 
 [[language]]
 name = "latex"
+language-servers = ["texlab", "harper-ls"]
 # -g /dev/null: otherwise latexindent leaves an indent.log in the working directory
 formatter = {command = "latexindent", args = ["-g", "/dev/null"]}
 auto-format = true
+
+[[language]]
+name = "markdown"
+language-servers = ["harper-ls"]
+
+[[language]]
+name = "c"
+indent = { tab-width = 2, unit = "  " }

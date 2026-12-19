@@ -6,6 +6,9 @@ bufferline = "multiple"
 color-modes = true
 end-of-line-diagnostics = "hint"
 
+[editor.auto-save]
+focus-lost = true
+
 [editor.inline-diagnostics]
 cursor-line = "warning"
 
