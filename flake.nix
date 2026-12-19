@@ -14,9 +14,6 @@
       url = "github:8charlie/tube";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Unofficial Nix packaging of Anthropic's Claude Desktop Linux .deb; it
-    # auto-bumps to each new official release. `nix flake update
-    # claude-desktop` to pick one up (the app does not self-update on Linux).
     claude-desktop = {
       url = "github:aaddrick/claude-desktop-debian";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -57,9 +54,7 @@
     };
     darwinConfigurations.m5 = mkDarwin ./hosts/m5;
 
-    # `nix fmt` formats the whole repo except the generated hardware.nix files.
-    # alejandra only matches excludes against paths under `.`, so it runs from
-    # the flake root.
+    # format whole repo except hardware.nix. runs from flake root
     formatter = forSystems (pkgs:
       pkgs.writeShellScriptBin "fmt" ''
         cd "''${PRJ_ROOT:-.}"
