@@ -9,6 +9,8 @@ PaperWM.window_gap = 7
 PaperWM.window_ratios = { 1 / 3, 1 / 2, 2 / 3 } -- widths that cycle_width steps through
 hs.window.animationDuration = 0 -- place windows instantly, like `animations { off }`
 
+hs.autoLaunch(true) -- register as a login item
+
 -- PaperWM changes Space by opening Mission Control and pressing a thumbnail.
 -- ISSCli (built in home/hammerspoon.nix) posts a trackpad swipe too fast to
 -- animate instead; Mission Control stays as the fallback if that doesn't land

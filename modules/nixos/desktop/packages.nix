@@ -68,7 +68,6 @@
     ripgrep
     rofi
     rustc
-    sioyek
     spotify
     tmux
     unzip

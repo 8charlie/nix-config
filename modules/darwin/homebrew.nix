@@ -24,9 +24,7 @@
       "hammerspoon"
       "karabiner-elements"
       "librewolf"
-      "raycast"
       "spotify"
-      "sioyek"
       "zotero"
     ];
   };

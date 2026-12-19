@@ -60,7 +60,6 @@
   system.defaults.screensaver.askForPasswordDelay = 0;
 
   system.defaults.LaunchServices.LSQuarantine = false; # no "are you sure you want to open" nag
-  system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
 
   # personalized ads off (no native option → raw preferences-domain write)
   system.defaults.CustomUserPreferences."com.apple.AdLib" = {
