@@ -1,5 +1,7 @@
 if test (uname) = Darwin
     abbr -a drs 'sudo darwin-rebuild switch --flake ~/.dotfiles'
+    # nixpkgs' _7zz names its binary 7zz; Linux gets a real 7z from p7zip
+    alias 7z 7zz
 else
     abbr -a nrs 'sudo nixos-rebuild switch --flake ~/.dotfiles'
 end
