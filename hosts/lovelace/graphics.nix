@@ -1,6 +1,10 @@
 {config, ...}: {
   services.xserver.videoDrivers = ["nvidia"];
 
+  # Load before greetd, or the greeter's niri can open simpledrm's card and lose
+  # it when nvidia takes over. nixpkgs only does this with services.xserver.enable.
+  boot.kernelModules = ["nvidia" "nvidia_modeset" "nvidia_drm"];
+
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
