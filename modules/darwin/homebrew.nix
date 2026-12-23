@@ -19,6 +19,7 @@
     brews = [
     ];
     casks = [
+      "antigravity-cli"
       "battery"
       "firefox"
       "hammerspoon"
