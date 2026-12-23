@@ -90,6 +90,51 @@ hs.hotkey.bind(mod, "s", function()
 	PaperWM:tileSpace(hs.spaces.windowSpaces(window)[1])
 end)
 
+-- Cmd+Ctrl matches macOS's NSWindowShouldDragOnGesture: PaperWM intercepts it
+-- to pan/lift tiled windows, and lets clicks on floating windows fall through
+-- to the native window drag instead of grabbing the tiled window behind them
+local drag_mod = { "cmd", "ctrl" }
+local lift_mod = { "cmd", "ctrl", "shift" }
+PaperWM.drag_window = drag_mod
+PaperWM.lift_window = lift_mod
+
+do
+	local mouse_handler = PaperWM.events.mouseHandler
+	PaperWM.events.mouseHandler = function(wm)
+		local handler = mouse_handler(wm)
+		return function(event)
+			local flags = event:getFlags()
+			local drag_click = event:getType() == hs.eventtap.event.types.leftMouseDown
+				and (flags:containExactly(drag_mod) or flags:containExactly(lift_mod))
+			if not drag_click then return handler(event) end
+
+			local cursor = hs.geometry.new(event:location())
+			for _, window in ipairs(hs.window.orderedWindows()) do
+				if cursor:inside(window:frame()) then
+					if not wm.state.windowIndex(window) then return false end
+					break
+				end
+			end
+			return handler(event)
+		end
+	end
+end
+
+-- keep floating windows on the same Space raised above newly focused tiled ones
+PaperWM.window_filter:subscribe(
+	{ hs.window.filter.windowFocused, hs.window.filter.windowVisible },
+	function(window)
+		local index = PaperWM.state.windowIndex(window)
+		if not index then return end
+		for id in pairs(PaperWM.state.is_floating) do
+			local floating = hs.window.get(id)
+			if floating and hs.fnutils.contains(hs.spaces.windowSpaces(floating) or {}, index.space) then
+				floating:raise()
+			end
+		end
+	end
+)
+
 PaperWM:start()
 
 -- a menu bar strip showing the current Space's windows, the way a bar's

@@ -32,13 +32,28 @@
     NSDocumentSaveNewDocumentsToCloud = false;
     AppleShowScrollBars = "WhenScrolling";
     NSAutomaticWindowAnimationsEnabled = false; # windows appear without the zoom-in
+    AppleSpacesSwitchOnActivate = false; # don't switch Spaces implicitly when activating an app
+    NSWindowShouldDragOnGesture = true; # Cmd+Ctrl drag anywhere on a window (PaperWM intercepts for tiled)
+    AppleKeyboardUIMode = 3; # tab through all dialog controls
+    NSNavPanelExpandedStateForSaveMode = true;
   };
   system.defaults.finder = {
     AppleShowAllExtensions = true;
     ShowPathbar = true;
     FXPreferredViewStyle = "Nlsv"; # list view
     _FXShowPosixPathInTitle = true;
+    _FXSortFoldersFirst = true;
     FXEnableExtensionChangeWarning = false;
+    FXDefaultSearchScope = "SCcf"; # current folder instead of whole Mac
+  };
+
+  system.defaults.universalaccess.reduceMotion = true;
+
+  system.defaults.CustomUserPreferences."com.apple.dock".workspaces-auto-swoosh = false;
+  system.defaults.CustomUserPreferences."com.apple.finder".DisableAllAnimations = true;
+  system.defaults.CustomUserPreferences."com.apple.desktopservices" = {
+    DSDontWriteNetworkStores = true;
+    DSDontWriteUSBStores = true;
   };
 
   system.defaults.menuExtraClock.Show24Hour = true;

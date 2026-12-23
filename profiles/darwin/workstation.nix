@@ -8,6 +8,7 @@
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/home-manager.nix
     ../../modules/darwin/packages.nix
+    ../../modules/darwin/security.nix
     ../../modules/darwin/user.nix
   ];
 }
