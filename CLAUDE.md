@@ -36,7 +36,7 @@ in `dots/` to `~`) as out-of-store symlinks into `~/.dotfiles/dots`. So:
 - Adding or removing a top-level entry in `dots/` needs a rebuild.
   Platform-specific dirs go in `linuxOnly` / `darwinOnly`.
 - Apps that write state into their config dir are linked entry by entry
-  instead (`linkEntries`; currently fish).
+  instead (`linkEntries`; currently fish and zed).
 - `dots/niri/dms/` and `dots/hypr/dms/` are written by Dux Shell (formerly
   DankMaterialShell, hence `dms`) and gitignored.
 

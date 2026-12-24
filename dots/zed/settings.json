@@ -1,0 +1,72 @@
+{
+  "helix_mode": true,
+  // like Helix, keep yanks and deletes out of the system clipboard
+  "vim": { "use_system_clipboard": "never" },
+
+  "theme": {
+    "mode": "system",
+    "light": "Gruvbox Light",
+    "dark": "Gruvbox Dark Hard"
+  },
+  "buffer_font_family": "BlexMono Nerd Font",
+  "buffer_font_size": 15,
+  "ui_font_size": 16,
+  "relative_line_numbers": "enabled",
+  "diagnostics": { "inline": { "enabled": true } },
+  "autosave": "on_focus_change",
+
+  // nix installs and updates Zed
+  "auto_update": false,
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+    "anthropic_retention": false
+  },
+  "agent_servers": {
+    "claude-acp": { "type": "registry" }
+  },
+
+  "auto_install_extensions": {
+    "fish": true,
+    "harper": true,
+    "latex": true,
+    "lua": true,
+    "nix": true,
+    "toml": true
+  },
+
+  // harper would otherwise also check comments in code
+  "language_servers": ["!harper-ls", "..."],
+  "languages": {
+    "C": { "tab_size": 2 },
+    "LaTeX": {
+      "language_servers": ["texlab", "harper-ls"],
+      // -g /dev/null: otherwise latexindent leaves an indent.log in the working directory
+      "formatter": {
+        "external": { "command": "latexindent", "arguments": ["-g", "/dev/null"] }
+      },
+      "format_on_save": "on"
+    },
+    "Markdown": { "language_servers": ["harper-ls"] },
+    "Nix": {
+      "language_servers": ["nil"],
+      "formatter": {
+        "external": { "command": "alejandra", "arguments": ["--quiet", "-"] }
+      },
+      "format_on_save": "on"
+    },
+    "Python": {
+      "language_servers": ["basedpyright", "ruff"],
+      "format_on_save": "on"
+    }
+  },
+  "lsp": {
+    "harper-ls": {
+      "settings": { "harper-ls": { "dialect": "British" } }
+    },
+    // no forwardSearch: the extension fills it in for the PDF viewer it finds
+    "texlab": {
+      "settings": { "texlab": { "build": { "onSave": true } } }
+    }
+  }
+}

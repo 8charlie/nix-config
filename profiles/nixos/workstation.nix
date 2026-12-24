@@ -4,6 +4,7 @@
     ../../modules/common/doom-emacs.nix
     ../../modules/common/helix.nix
     ../../modules/common/neovim.nix
+    ../../modules/common/zed.nix
     ../../modules/nixos/home-manager.nix
     ../../modules/nixos/boot/quiet.nix
     ../../modules/nixos/desktop/audio.nix

@@ -20,6 +20,7 @@
   # dots/<name> when the dir first stops being a single link (see below).
   linkEntries = {
     fish = ["fish_variables"];
+    zed = [];
   };
 
   entries =

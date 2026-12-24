@@ -1,0 +1,12 @@
+[
+  {
+    "context": "Editor && mode == full && VimControl && vim_mode == helix_normal && !menu",
+    "bindings": {
+      "tab": "pane::ActivateNextItem",
+      "shift-tab": "pane::ActivatePreviousItem",
+      // half a page, then centre the cursor
+      "ctrl-d": ["workspace::SendKeystrokes", "ctrl-d z z"],
+      "ctrl-u": ["workspace::SendKeystrokes", "ctrl-u z z"]
+    }
+  }
+]
