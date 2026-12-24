@@ -120,6 +120,160 @@ do
 	end
 end
 
+-- macOS makes every native tab (Ghostty's, for one) a window of its own, and
+-- PaperWM tiles background tabs too, as invisible windows. give each group of
+-- tabs one slot instead, handed to whichever tab is showing. drop this if
+-- PaperWM learns about tabs: https://github.com/mogenson/PaperWM.spoon/issues/39
+do
+	local state, floating = PaperWM.state, PaperWM.floating
+	local seen = {} -- every window that has had a slot, by id
+	local tabbed = {} -- whether it was one of several tabs then
+	local watchers = {} -- by pid
+	local timers = {} -- referenced here so they aren't garbage collected
+
+	local function is_managed(window) return state.isTiled(window:id()) or floating.isFloating(window) end
+	local function is_showing(window) return #(hs.spaces.windowSpaces(window) or {}) > 0 end
+	local function is_closed(window) return window:size().w == 0 end
+	-- isVisible only means neither minimized nor hidden
+	local function is_background_tab(window)
+		return not is_showing(window) and not is_closed(window) and window:isVisible()
+	end
+
+	local function siblings(window, windows, wanted)
+		local app, found = window:application(), {}
+		for _, other in pairs(windows) do
+			if other ~= window and other:application() == app and wanted(other) then table.insert(found, other) end
+		end
+		return found
+	end
+
+	local function remember(window)
+		seen[window:id()] = window
+		tabbed[window:id()] = window:tabCount() > 1
+	end
+
+	-- macOS announces a tab up to 30ms before it swaps the windows
+	local function soon(fn)
+		local timer
+		timer = hs.timer.doAfter(0.1, function()
+			timers[timer] = nil
+			fn()
+		end)
+		timers[timer] = true
+	end
+
+	local function drop(window)
+		if floating.isFloating(window) then
+			floating.removeFloating(window)
+		else
+			PaperWM.windows.removeWindow(window, true)
+		end
+	end
+
+	local function hand_over(gone, tab)
+		if floating.isFloating(gone) then
+			remember(tab)
+			state.is_floating[tab:id()] = true
+			floating.removeFloating(gone)
+		else
+			local index = state.windowIndex(gone, true)
+			local x_positions = state.xPositions(index.space)
+			x_positions[tab:id()] = x_positions[gone:id()]
+			x_positions[gone:id()] = nil
+			state.uiWatcherDelete(gone:id())
+			state.windowList(index.space, index.col)[index.row] = tab
+			state.uiWatcherCreate(tab)
+		end
+		-- have the filter look for a tab it missed, from before Hammerspoon
+		-- started, or it won't say when that tab closes
+		if not hs.fnutils.contains(PaperWM.window_filter:getWindows(), tab) then
+			hs.window.filter.switchedToSpace(-1)
+		end
+	end
+
+	local function tile(window)
+		if hs.window.focusedWindow() == window then state.prev_focused_window = window end
+		if state.isTiled(window:id()) then PaperWM:tileSpace(hs.spaces.windowSpaces(window)[1], window) end
+	end
+
+	-- give a tab that was opened, switched to or merged in the slot of the one
+	-- it covers, and a slot to any tab that was pulled out into a window
+	local function sync(window)
+		if not is_showing(window) then return end
+		local had_slot = is_managed(window)
+		local covered = siblings(window, seen, function(other)
+			-- without a slot, this may also be the tab after one that closed
+			return is_managed(other) and (is_background_tab(other) or not had_slot and is_closed(other))
+		end)
+		for i, gone in ipairs(covered) do
+			if i > 1 then
+				drop(gone)
+			else
+				if had_slot then drop(window) end
+				hand_over(gone, window)
+			end
+		end
+		local pulled_out = siblings(window, seen, function(other)
+			return not is_managed(other) and is_showing(other) and other:isVisible() and not other:isFullScreen()
+		end)
+		hs.fnutils.each(pulled_out, PaperWM.windows.addWindow)
+		if #covered + #pulled_out > 0 then tile(window) end
+	end
+
+	-- as far as macOS reports, switching tabs changes an app's main window but
+	-- not its focused one, which is all hs.window.filter listens for
+	local create_watcher = state.uiWatcherCreate
+	function state.uiWatcherCreate(window)
+		create_watcher(window)
+		remember(window)
+		local app = window:application()
+		if not app or watchers[app:pid()] then return end
+		for pid in pairs(watchers) do
+			if not hs.application.applicationForPID(pid) then watchers[pid] = nil end
+		end
+		watchers[app:pid()] = app:newWatcher(function(main)
+			if main.id and main:id() then soon(function() sync(main) end) end
+		end):start({ hs.uielement.watcher.mainWindowChanged })
+	end
+
+	local handle_event = PaperWM.events.windowEventHandler
+	local function handle_tabs(window, event, wm, settled)
+		local function once_settled()
+			soon(function() handle_tabs(window, event, wm, true) end)
+		end
+		if event == "windowFocused" and is_background_tab(window) then
+			-- the filter missed a switch and means the tab that's showing now
+			window = window:application():focusedWindow() or window
+		end
+		if event == "windowFocused" or event == "windowVisible" then
+			sync(window)
+			if event == "windowVisible" and is_managed(window) then
+				if state.pending_window == window then state.pending_window = nil end
+				return
+			end
+			if not settled and not is_managed(window) and window:tabCount() > 1 then return once_settled() end
+		elseif event == "windowNotVisible" then
+			if not is_managed(window) then return end
+			if not settled and tabbed[window:id()] then return once_settled() end
+			-- if this was a tab, the next one shows without an event, and
+			-- PaperWM would move focus to a neighbouring window
+			local app = not is_showing(window) and window:application()
+			local next_tab = app and siblings(window, app:allWindows(), function(other)
+				return is_showing(other) and not is_managed(other) and other:isStandard() and other:isMaximizable()
+			end)[1]
+			if next_tab then
+				hand_over(window, next_tab)
+				return tile(next_tab)
+			end
+		elseif event == "windowDestroyed" then
+			if not settled and tabbed[window:id()] then return once_settled() end
+			seen[window:id()], tabbed[window:id()] = nil, nil
+		end
+		return handle_event(window, event, wm)
+	end
+	function PaperWM.events.windowEventHandler(window, event, wm) return handle_tabs(window, event, wm) end
+end
+
 -- keep floating windows on the same Space raised above newly focused tiled ones
 PaperWM.window_filter:subscribe(
 	{ hs.window.filter.windowFocused, hs.window.filter.windowVisible },
