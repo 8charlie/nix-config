@@ -7,11 +7,12 @@ live-linked dotfiles.
 
 | Host     | System              | Notes                                                              |
 | -------- | ------------------- | ------------------------------------------------------------------ |
-| lovelace | NixOS, x86_64       | Desktop; the machine Claude runs on. NVIDIA, open kernel module.   |
+| lovelace | NixOS, x86_64       | Desktop. NVIDIA, open kernel module.                               |
 | pascal   | NixOS, x86_64       | Desktop. GTX 1080 on the legacy_580 driver; iGPU and TPM disabled. |
 | m5       | nix-darwin, aarch64 | Mac. GUI apps mostly come from Homebrew casks.                     |
 
-Only x86_64-linux can be built here; m5 can only be evaluated.
+Claude runs on either desktop, so check `hostname`. Only x86_64-linux can be
+built there; m5 can only be evaluated.
 
 ## Layout
 
@@ -55,7 +56,7 @@ Charlie applies changes, since they need sudo:
   (m5: `.#darwinConfigurations.m5.system`). In a worktree session the isolation
   guard may refuse `nix eval`; `nix build --dry-run` and `nix derivation show`
   still work.
-- Build lovelace with `nix build .#nixosConfigurations.lovelace.config.system.build.toplevel -o <path>`,
+- Build the current host with `nix build .#nixosConfigurations.<host>.config.system.build.toplevel -o <path>`,
   then `nix store diff-closures /run/current-system <path>` shows exactly which
   packages change.
 - `nix flake check` checks formatting and evaluates every host; `nix fmt`
@@ -64,7 +65,8 @@ Charlie applies changes, since they need sudo:
   first, for its include.
 - Lua (nvim, Hammerspoon) has no interpreter on PATH:
   `nix run --inputs-from . nixpkgs#lua -- -e 'assert(loadfile("<file>"))'`.
-- GitHub: `gh` is installed and logged in; prefer it to scraping raw URLs.
+- GitHub: prefer `gh` to scraping raw URLs. Its login is per machine, so check
+  `gh auth status`.
 
 ## Gotchas
 
