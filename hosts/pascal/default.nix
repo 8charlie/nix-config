@@ -5,7 +5,6 @@
     ./swap.nix
     ../../profiles/nixos/workstation.nix
     ../../modules/nixos/desktop/niri.nix
-    ../../modules/nixos/desktop/hyprland.nix
     ../../modules/nixos/desktop/dms-greeter.nix
     ../../modules/nixos/gaming.nix
     ../../modules/common/latex.nix

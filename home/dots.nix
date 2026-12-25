@@ -7,7 +7,7 @@
   dotsPath = "${config.home.homeDirectory}/.dotfiles/dots";
 
   # dirs that only make sense on one platform; everything else is linked on both
-  linuxOnly = ["hypr" "niri"];
+  linuxOnly = ["niri"];
   darwinOnly = ["hammerspoon"];
   excluded =
     if pkgs.stdenv.hostPlatform.isDarwin

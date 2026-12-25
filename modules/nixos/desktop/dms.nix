@@ -2,7 +2,7 @@
   # formerly DankMaterialShell; the command is still `dms`
   programs.dux-shell = {
     enable = true;
-    # niri and Hyprland start it themselves
+    # niri starts it itself
     systemd.enable = false;
   };
 

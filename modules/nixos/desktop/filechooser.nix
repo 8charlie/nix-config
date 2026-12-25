@@ -15,11 +15,6 @@ in {
     config = {
       common = chooser;
       niri = lib.mkIf config.programs.niri.enable chooser;
-      # defining this replaces the hyprland-portals.conf Hyprland ships, so
-      # restate its default as well
-      hyprland =
-        lib.mkIf config.programs.hyprland.enable
-        ({default = ["hyprland" "gtk"];} // chooser);
     };
   };
 

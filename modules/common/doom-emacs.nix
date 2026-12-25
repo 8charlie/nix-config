@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: let
-  # pgtk is the native Wayland build (niri/hyprland); it has no macOS backend,
+  # pgtk is the native Wayland build (niri); it has no macOS backend,
   # so darwin takes the default build, which is the Cocoa one there
   baseEmacs =
     if pkgs.stdenv.hostPlatform.isDarwin

@@ -31,13 +31,13 @@ Only x86_64-linux can be built here; m5 can only be evaluated.
 in `dots/` to `~`) as out-of-store symlinks into `~/.dotfiles/dots`. So:
 
 - Edits in the main checkout take effect with no rebuild: niri reloads on save,
-  Hyprland on Mod+Shift+R, Doom's config.el on `SPC h r r`.
+  Doom's config.el on `SPC h r r`.
 - Edits in a worktree take effect only once merged into `~/.dotfiles`.
 - Adding or removing a top-level entry in `dots/` needs a rebuild.
   Platform-specific dirs go in `linuxOnly` / `darwinOnly`.
 - Apps that write state into their config dir are linked entry by entry
   instead (`linkEntries`; currently fish and zed).
-- `dots/niri/dms/` and `dots/hypr/dms/` are written by Dux Shell (formerly
+- `dots/niri/dms/` is written by Dux Shell (formerly
   DankMaterialShell, hence `dms`) and gitignored.
 
 ## Applying changes
@@ -62,7 +62,7 @@ Charlie applies changes, since they need sudo:
   fixes formatting (the generated `hardware.nix` files are excluded).
 - niri: `niri validate -c <file>`; copy `~/.config/niri/dms` next to the file
   first, for its include.
-- Lua (Hyprland, nvim, Hammerspoon) has no interpreter on PATH:
+- Lua (nvim, Hammerspoon) has no interpreter on PATH:
   `nix run --inputs-from . nixpkgs#lua -- -e 'assert(loadfile("<file>"))'`.
 - GitHub: `gh` is installed and logged in; prefer it to scraping raw URLs.
 
