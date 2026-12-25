@@ -77,6 +77,12 @@
         PRJ_ROOT=${self} ${pkgs.lib.getExe self.formatter.${pkgs.stdenv.hostPlatform.system}} --check
         touch $out
       '';
+
+      # flake check ignores darwinConfigurations; taking the drvPath evaluates m5
+      # without building it, so this works on linux too
+      m5 = pkgs.writeText "m5-evaluates" (
+        builtins.unsafeDiscardStringContext self.darwinConfigurations.m5.system.drvPath
+      );
     });
   };
 }
