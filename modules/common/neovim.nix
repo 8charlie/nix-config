@@ -16,6 +16,8 @@
 
     lua-language-server
 
+    harper
+
     nodejs
     luarocks
     tree-sitter
