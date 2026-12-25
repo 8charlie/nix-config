@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   environment.sessionVariables = {
-    BROWSER = "firefox";
+    BROWSER = "librewolf";
 
     XDG_DOWNLOAD_DIR = "$HOME/Downloads";
     XDG_DOCUMENTS_DIR = "$HOME/Documents";
@@ -30,7 +30,7 @@
       "image/webp" = "com.interversehq.qView.desktop";
       "image/gif" = "com.interversehq.qView.desktop";
       "text/plain" = "nvim.desktop";
-      "text/html" = "firefox.desktop";
+      "text/html" = "librewolf.desktop";
       "video/mp4" = "mpv.desktop";
       "video/webm" = "mpv.desktop";
       "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
@@ -38,8 +38,8 @@
       "application/zip" = "org.kde.ark.desktop";
       "application/x-7z-compressed" = "org.kde.ark.desktop";
       "application/x-tar" = "org.kde.ark.desktop";
-      "x-scheme-handler/http" = "firefox.desktop";
-      "x-scheme-handler/https" = "firefox.desktop";
+      "x-scheme-handler/http" = "librewolf.desktop";
+      "x-scheme-handler/https" = "librewolf.desktop";
     };
   };
 }

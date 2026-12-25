@@ -139,6 +139,7 @@ window-rule {
 }
 window-rule {
 	match app-id=r#"^firefox$"#
+	match app-id=r#"^librewolf$"#
 	match app-id=r#"^freetube$"#
 	default-column-width { proportion 1.0; }
 }
@@ -150,7 +151,7 @@ window-rule {
 	}
 }
 window-rule {
-	match at-startup=true app-id=r#"^firefox$"#
+	match at-startup=true app-id=r#"^librewolf$"#
 	match at-startup=true app-id=r#"^Spotify$"#
 	match at-startup=true app-id=r#"^freetube$"#
 	open-on-workspace "one"
