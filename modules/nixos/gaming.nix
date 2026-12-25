@@ -14,6 +14,8 @@
     enable = true;
   };
   programs.gamemode.enable = true;
+  # polkit only lets this group use gamemode's cpu, gpu and governor helpers
+  users.users.charlie.extraGroups = ["gamemode"];
   environment.systemPackages = with pkgs; [
     mangohud
     winetricks
