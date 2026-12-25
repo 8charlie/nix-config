@@ -27,11 +27,17 @@
       "inode/directory" = "org.kde.dolphin.desktop";
       "image/png" = "feh.desktop";
       "image/jpeg" = "feh.desktop";
+      "image/webp" = "com.interversehq.qView.desktop";
+      "image/gif" = "com.interversehq.qView.desktop";
       "text/plain" = "nvim.desktop";
       "text/html" = "firefox.desktop";
       "video/mp4" = "mpv.desktop";
       "video/webm" = "mpv.desktop";
       "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
+      # zathura's comic book plugin claims these too
+      "application/zip" = "org.kde.ark.desktop";
+      "application/x-7z-compressed" = "org.kde.ark.desktop";
+      "application/x-tar" = "org.kde.ark.desktop";
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
     };

@@ -56,6 +56,7 @@
     gtk3
     gtk4
     htop
+    kdePackages.ark
     lutris
     man-pages
     nicotine-plus
