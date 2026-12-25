@@ -42,7 +42,6 @@
     fd
     feh
     ffmpeg
-    flameshot
     freetube
     fuse
     fzf
