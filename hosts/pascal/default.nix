@@ -12,10 +12,7 @@
   # disable the UHD 630 iGPU (no BIOS option for it); keeps it out of Vulkan
   boot = {
     blacklistedKernelModules = ["i915" "tpm_tis" "tpm_crb"];
-    kernelParams = [
-      "module_blacklist=i915"
-      "pcie_aspm.policy=performance"
-    ];
+    kernelParams = ["module_blacklist=i915"];
     initrd.systemd.emergencyAccess = false;
   };
   # for faster boot
