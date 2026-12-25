@@ -1,6 +1,7 @@
 {
   imports = [
     ./base.nix
+    ../../modules/common/direnv.nix
     ../../modules/common/doom-emacs.nix
     ../../modules/common/helix.nix
     ../../modules/common/neovim.nix
@@ -18,7 +19,6 @@
     ../../modules/nixos/desktop/packages.nix
     ../../modules/nixos/desktop/theming.nix
     ../../modules/nixos/desktop/tube.nix
-    ../../modules/nixos/direnv.nix
     ../../modules/nixos/gc.nix
     ../../modules/nixos/man.nix
     ../../modules/nixos/nix-ld.nix

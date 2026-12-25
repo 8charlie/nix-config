@@ -1,6 +1,7 @@
 {
   imports = [
     ../../modules/common
+    ../../modules/common/direnv.nix
     ../../modules/common/doom-emacs.nix
     ../../modules/common/helix.nix
     ../../modules/common/neovim.nix
