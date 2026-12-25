@@ -1,17 +1,7 @@
 {config, ...}: {
-  services.xserver.videoDrivers = ["nvidia"];
+  imports = [../../modules/nixos/nvidia.nix];
 
-  # Load before greetd, or the greeter's niri can open simpledrm's card and lose
-  # it when nvidia takes over. nixpkgs only does this with services.xserver.enable.
-  boot.kernelModules = ["nvidia" "nvidia_modeset" "nvidia_drm"];
-
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-  };
   hardware.nvidia = {
-    modesetting.enable = true;
-    nvidiaSettings = true;
     open = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
