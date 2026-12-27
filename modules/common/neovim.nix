@@ -25,10 +25,4 @@
     fd
     fzf
   ];
-
-  # nix-darwin has no programs.neovim, so defaultEditor isn't available there
-  environment.variables = {
-    EDITOR = "nvim";
-    VISUAL = "nvim";
-  };
 }

@@ -22,11 +22,11 @@ fish_add_path -g ~/.local/bin
 # fish integration (cd tracking, prompts and `ghostel_cmd`).
 if test "$INSIDE_EMACS" = ghostel
     fish_default_key_bindings
-    # open git commits, Alt+E command edits, etc. in this Emacs, not a nested nvim
+    # open git commits, Alt+E command edits, etc. in this Emacs, not a nested helix
     set -gx EDITOR emacsclient
     set -gx VISUAL emacsclient
 
-    # `e file` opens files in this Emacs, not a nested nvim
+    # `e file` opens files in this Emacs, not a nested helix
     function e
         for f in $argv
             ghostel_cmd find-file (realpath $f)
