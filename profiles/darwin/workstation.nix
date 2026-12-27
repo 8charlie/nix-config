@@ -8,6 +8,7 @@
     ../../modules/common/xdg.nix
     ../../modules/common/zed.nix
     ../../modules/darwin/defaults.nix
+    ../../modules/darwin/helix-finder.nix
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/home-manager.nix
     ../../modules/darwin/packages.nix
