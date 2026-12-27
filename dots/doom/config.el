@@ -307,6 +307,14 @@
       :nv "gj" #'evil-next-visual-line
       :nv "gk" #'evil-previous-visual-line)
 
+;; Smooth scrolling for the mouse wheel. Doom's :ui smooth-scroll uses
+;; ultra-scroll, which doesn't interpolate wheel mice; the built-in mode does.
+(setq pixel-scroll-precision-interpolation-factor 1.0) ; distance per notch
+(pixel-scroll-precision-mode 1)
+;; leave PageUp / PageDown to the buffer's own bindings (terminals, ...)
+(define-key pixel-scroll-precision-mode-map [prior] nil)
+(define-key pixel-scroll-precision-mode-map [next] nil)
+
 ;; centre the screen after a half-page scroll, as in neovim
 (defun +scroll-down-centred (&optional count)
   "Scroll down half a page (or COUNT lines), then centre the cursor line."
