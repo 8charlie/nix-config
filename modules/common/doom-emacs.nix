@@ -3,8 +3,8 @@
   pkgs,
   ...
 }: let
-  # pgtk is the native Wayland build (niri); it has no macOS backend,
-  # so darwin takes the default build, which is the Cocoa one there
+  # pgtk is the native Wayland build, for niri. It has no macOS backend, so
+  # darwin uses the default build, which is Cocoa there.
   baseEmacs =
     if pkgs.stdenv.hostPlatform.isDarwin
     then pkgs.emacs
@@ -21,9 +21,9 @@
     else builtins.head m;
   ghostelRev = pinOf "ghostel";
 
-  # Build ghostel's native libghostty module from source rather than letting
-  # `M-x ghostel-download-module' fetch an unverified binary from GitHub
-  # Releases. The rev is in both fetchers' names (src's, and zigDeps' through
+  # Build ghostel's native libghostty module from source, because
+  # `M-x ghostel-download-module' fetches an unverified binary from GitHub
+  # Releases. Both fetchers have the rev in their names (zigDeps through
   # `version'), so a new pin fails on their hashes instead of silently reusing
   # the old fetch.
   ghostelModule = pkgs.stdenv.mkDerivation (finalAttrs: {
@@ -47,9 +47,9 @@
       [pkgs.zig_0_17]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [pkgs.xcbuild];
 
-    # No EMACS_INCLUDE_DIR: build.zig then uses ghostel's vendored
-    # emacs-module.h, which keeps this derivation independent of the Emacs
-    # build, so an Emacs update doesn't force a local Zig rebuild.
+    # EMACS_INCLUDE_DIR is left unset so that build.zig uses ghostel's vendored
+    # emacs-module.h. This derivation then doesn't depend on Emacs, and an Emacs
+    # update doesn't force a local Zig rebuild.
 
     dontSetZigDefaultFlags = true;
     doCheck = true;
@@ -70,10 +70,10 @@
 
   libExt = pkgs.stdenv.hostPlatform.extensions.sharedLibrary;
 
-  # Doom installs its own packages with straight.el, but the tree-sitter
-  # grammars for the +tree-sitter languages in dots/doom/init.el come prebuilt
-  # from nixpkgs, built against Emacs's own tree-sitter. The wrapper puts them
-  # on `treesit-extra-load-path', so Doom never offers to compile its own.
+  # Doom installs its own packages with straight.el. The grammars for the
+  # +tree-sitter languages in dots/doom/init.el come from nixpkgs instead, built
+  # against Emacs's own tree-sitter. The wrapper puts them on
+  # `treesit-extra-load-path', so Doom never offers to compile its own.
   emacs = (pkgs.emacsPackagesFor baseEmacs).emacsWithPackages (epkgs: [
     (epkgs.treesit-grammars.with-grammars (g: [
       g.tree-sitter-c
@@ -83,13 +83,14 @@
     ]))
   ]);
 
-  # pdf-tools (:tools pdf) needs the native epdfinfo server; Doom's
-  # `pdf-tools-install' can't compile it on NixOS. Extract just the prebuilt
-  # binary onto PATH so pdf-info finds it via `executable-find' without putting
-  # nixpkgs's pdf-tools Elisp on load-path alongside straight's copy.
+  # pdf-tools (:tools pdf) needs the native epdfinfo server, which Doom's
+  # `pdf-tools-install' can't compile on NixOS. Put only the prebuilt binary on
+  # PATH, where pdf-info finds it with `executable-find'. Nixpkgs's pdf-tools
+  # Elisp stays off load-path, which already has straight's copy.
+  #
   # The patch adds :render/palette, which maps colored ink to the theme's
-  # accents in midnight mode (dots/doom/config.el); drop it if pdf-tools
-  # gains a palette mode upstream.
+  # accents in midnight mode (dots/doom/config.el). Drop it if pdf-tools gains a
+  # palette mode upstream.
   pdfTools = pkgs.emacsPackages.pdf-tools.overrideAttrs (old: {
     patches = old.patches or [] ++ [./epdfinfo-palette.patch];
   });
@@ -98,9 +99,9 @@
     ln -s ${pdfTools}/share/emacs/site-lisp/elpa/pdf-tools-*/epdfinfo $out/bin/epdfinfo
   '';
 
-  # Doom itself lives outside the store in ~/.config/emacs, where it keeps its
-  # packages and caches. This puts `doom` on PATH for every shell and clones
-  # Doom on first use, the same way dots/nvim/init.lua bootstraps lazy.nvim.
+  # Doom itself is outside the store, in ~/.config/emacs, where it keeps its
+  # packages and caches. This wrapper puts `doom` on PATH for every shell and
+  # clones Doom on first use, as dots/nvim/init.lua does for lazy.nvim.
   doom = pkgs.writeShellScriptBin "doom" ''
     emacsdir="''${EMACSDIR:-''${XDG_CONFIG_HOME:-$HOME/.config}/emacs}"
     if [ ! -x "$emacsdir/bin/doom" ]; then

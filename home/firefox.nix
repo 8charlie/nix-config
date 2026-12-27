@@ -6,8 +6,8 @@
   sharedBrowser = {
     enable = true;
 
-    # on darwin the apps come from homebrew casks (signed, self-updating);
-    # home-manager only writes their config
+    # On darwin the apps come from Homebrew casks, which are signed and update
+    # themselves. Home-manager only writes their config.
     package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
 
     # home-manager takes a flat list here, not `nativeMessagingHosts.packages`
@@ -25,16 +25,16 @@
       DisablePocket = true;
       DisableFirefoxAccounts = true;
       DontCheckDefaultBrowser = true;
-      # use the xdg portal's file dialog (KDE's, see
-      # modules/nixos/desktop/filechooser.nix) rather than GTK's own; outside
-      # flatpak/snap firefox otherwise only does so with GTK_USE_PORTAL=1.
-      # Ignored on macOS.
+      # Use the XDG portal's file dialog instead of GTK's own. The portal's is
+      # KDE's, set in modules/nixos/desktop/filechooser.nix. Outside Flatpak and
+      # Snap, Firefox otherwise only uses it with GTK_USE_PORTAL=1. macOS
+      # ignores this.
       Preferences."widget.use-xdg-desktop-portal.file-picker" = {
         Value = 1;
         Status = "default";
       };
-      # extensions keyed by GUID; installed from AMO and auto-updated
-      # by firefox itself
+      # AMO slug = extension GUID. Firefox installs these from AMO and updates
+      # them itself.
       ExtensionSettings =
         lib.mapAttrs' (slug: guid: {
           name = guid;
@@ -58,8 +58,8 @@ in {
   programs.librewolf =
     sharedBrowser
     // {
-      # without a package, darwin policies go to the app's defaults domain;
-      # home-manager has no default for librewolf, so name the cask's bundle id
+      # Without a package, darwin policies go to the app's defaults domain.
+      # Home-manager doesn't know LibreWolf's, so give the cask's bundle ID.
       darwinDefaultsId = "net.librewolf.librewolf";
       settings = {
         "privacy.resistFingerprinting" = true;

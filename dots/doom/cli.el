@@ -1,17 +1,17 @@
 ;;; $DOOMDIR/cli.el -*- lexical-binding: t; -*-
 
-;; Loaded by the `doom' CLI only. Keep extra envvar denies here rather than
-;; passing them as `doom env -d ...': CLI rules get saved in a ;;;###deny cookie
-;; at the top of the envvar file, and Doom only reads the first 256 bytes of it,
-;; so a long list breaks every later `doom sync' with end-of-file.
-;; `doom-env-deny' is only defined once bin/doom-env loads, after this file.
+;; Only the `doom' CLI loads this file. Keep extra envvar denies here, not in
+;; `doom env -d ...'. Doom saves CLI rules in a ;;;###deny cookie at the top of
+;; the envvar file but only reads the first 256 bytes of it, so a long list makes
+;; every later `doom sync' fail with end-of-file. `doom-env-deny' is only defined
+;; once bin/doom-env loads, after this file.
 (with-eval-after-load "doom-env"
   (dolist (re '(;; terminal-specific, wrong for a GUI/daemon Emacs
                 "^GHOSTTY_" "^TERM_PROGRAM" "^TMUX"
-                ;; set by tools that spawn shells (e.g. Claude Code), not by the login env
+                ;; set by tools that start shells (e.g. Claude Code), not at login
                 "^GIT_EDITOR$" "^AI_AGENT$" "^CLAUDE"
-                ;; set by Emacs, Doom or their terminals (EMACS, EMACSLOADPATH,
-                ;; EMACS_VTERM_PATH, ...); the store paths in them go stale
-                ;; once garbage-collected
+                ;; Set by Emacs, Doom or their terminals (EMACS, EMACSLOADPATH,
+                ;; EMACS_VTERM_PATH, ...). The store paths in them stop existing
+                ;; after a garbage collection.
                 "^EMACS"))
     (add-to-list 'doom-env-deny re)))

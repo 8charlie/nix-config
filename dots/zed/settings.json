@@ -41,7 +41,7 @@
     "C": { "tab_size": 2 },
     "LaTeX": {
       "language_servers": ["texlab", "harper-ls"],
-      // -g /dev/null: otherwise latexindent leaves an indent.log in the working directory
+      // without -g /dev/null, latexindent leaves an indent.log in the working directory
       "formatter": {
         "external": { "command": "latexindent", "arguments": ["-g", "/dev/null"] }
       },
@@ -64,7 +64,7 @@
     "harper-ls": {
       "settings": { "harper-ls": { "dialect": "British" } }
     },
-    // no forwardSearch: the extension fills it in for the PDF viewer it finds
+    // forwardSearch is unset because the extension fills it in for the PDF viewer it finds
     "texlab": {
       "settings": { "texlab": { "build": { "onSave": true } } }
     }

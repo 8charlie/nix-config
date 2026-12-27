@@ -18,10 +18,10 @@
 
   homebrew = {
     enable = true;
-    # match nix-homebrew so cleanup doesn't try to untap nix-managed taps
+    # match nix-homebrew, so cleanup doesn't try to untap the taps it manages
     taps = builtins.attrNames config.nix-homebrew.taps;
-    # removes any formula/cask not listed here, so this list is the whole truth
-    # ("zap" would also delete their app data)
+    # Uninstalls any formula or cask not listed here. "zap" would also delete
+    # their app data.
     onActivation.cleanup = "uninstall";
     brews = [
     ];

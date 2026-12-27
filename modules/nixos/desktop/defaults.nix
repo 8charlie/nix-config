@@ -22,7 +22,6 @@
         };
       };
     };
-    # set default apps
     mime.defaultApplications = {
       "inode/directory" = "org.kde.dolphin.desktop";
       "image/png" = "feh.desktop";

@@ -31,7 +31,7 @@ auto-format = true
 [[language]]
 name = "latex"
 language-servers = ["texlab", "harper-ls"]
-# -g /dev/null: otherwise latexindent leaves an indent.log in the working directory
+# without -g /dev/null, latexindent leaves an indent.log in the working directory
 formatter = {command = "latexindent", args = ["-g", "/dev/null"]}
 auto-format = true
 

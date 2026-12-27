@@ -9,7 +9,8 @@ return {
 			treesitter.setup()
 			treesitter.install({ "lua", "markdown", "markdown_inline" })
 
-			-- The main branch uses Neovim's highlighting API and explicit indentation.
+			-- The plugin's main branch doesn't turn on highlighting or indentation
+			-- itself, so do it for each buffer.
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true }),
 				callback = function(event)
@@ -23,7 +24,7 @@ return {
 						return
 					end
 
-					-- Install missing parsers without blocking the editor, then attach.
+					-- install a missing parser in the background, then start highlighting
 					treesitter.install({ lang }):await(function()
 						vim.schedule(function()
 							if not vim.api.nvim_buf_is_valid(event.buf)

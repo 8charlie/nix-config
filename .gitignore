@@ -3,7 +3,7 @@ result
 # Dux Shell writes generated snippets next to niri's config
 dots/niri/dms/
 
-# fish's universal variables, written here until a machine switches to the
-# per-entry fish link in home/dots.nix (which moves the file out); drop once
-# every machine has switched
+# fish writes its universal variables here until a machine switches to the
+# per-entry fish link in home/dots.nix, which moves the file out. Drop this once
+# every machine has switched.
 dots/fish/fish_variables

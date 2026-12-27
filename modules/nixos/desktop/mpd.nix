@@ -1,7 +1,7 @@
 {pkgs, ...}: {
   environment.systemPackages = [pkgs.rmpc];
 
-  # user service rather than system so mpd can reach the session's pipewire
+  # a user service, because a system one can't reach the session's PipeWire
   home-manager.users.charlie = {config, ...}: {
     services = {
       mpd = {

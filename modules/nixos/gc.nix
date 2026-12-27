@@ -1,5 +1,5 @@
 {
-  # retention lives in modules/common/gc.nix; this is only NixOS scheduling
+  # only the NixOS schedule; modules/common/gc.nix sets how long to keep things
   nix.gc = {
     dates = "weekly";
     randomizedDelaySec = "45min";

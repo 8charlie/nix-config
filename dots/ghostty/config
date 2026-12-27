@@ -30,5 +30,5 @@ keybind = shift+enter=text:\n
 
 theme = Gruvbox Dark Hard
 
-# option sends alt on m5 for hx binds
+# on m5, left Option sends Alt, for Helix's binds
 macos-option-as-alt = left

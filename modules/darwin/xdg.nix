@@ -3,8 +3,8 @@
   lib,
   ...
 }: {
-  # Mirrors the NixOS option so common modules can set it on both platforms;
-  # drop it if nix-darwin gains its own.
+  # Mirrors the NixOS option so common modules can set it on both platforms.
+  # Drop it if nix-darwin gains its own.
   options.environment.sessionVariables = lib.mkOption {
     type = lib.types.attrsOf lib.types.str;
     default = {};
@@ -24,8 +24,8 @@
       serviceConfig.RunAtLoad = true;
     };
 
-    # Not a session variable: an exported HISTFILE stays exported when zsh
-    # assigns its own, so a bash started from zsh would write to zsh's history.
+    # HISTFILE can't be a session variable. It would stay exported when zsh
+    # assigns its own, and a bash started from zsh would write to zsh's history.
     programs.bash.interactiveShellInit = ''
       HISTFILE="$HOME/.local/state/bash/history"
     '';

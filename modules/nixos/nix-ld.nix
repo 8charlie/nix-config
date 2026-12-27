@@ -18,7 +18,7 @@
   ];
 
   # Prebuilt binaries with their own OpenSSL (uv's Pythons, among others)
-  # look for CA certificates at /etc/ssl/cert.pem, which NixOS doesn't
-  # create; without it every HTTPS request they make fails verification.
+  # look for CA certificates at /etc/ssl/cert.pem, which NixOS doesn't create.
+  # Without it, every HTTPS request they make fails verification.
   environment.etc."ssl/cert.pem".source = config.environment.etc."ssl/certs/ca-certificates.crt".source;
 }

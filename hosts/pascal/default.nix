@@ -9,13 +9,14 @@
   networking.hostName = "pascal";
   nixpkgs.hostPlatform = "x86_64-linux";
 
-  # disable the UHD 630 iGPU (no BIOS option for it); keeps it out of Vulkan
+  # The BIOS can't turn off the UHD 630 iGPU, so block its driver to keep it out
+  # of Vulkan. The TPM drivers are blocked too.
   boot = {
     blacklistedKernelModules = ["i915" "tpm_tis" "tpm_crb"];
     kernelParams = ["module_blacklist=i915"];
     initrd.systemd.emergencyAccess = false;
   };
-  # for faster boot
+  # skip TPM setup for a faster boot
   systemd.services.systemd-tpm2-setup.enable = false;
   systemd.services.systemd-tpm2-setup-early.enable = false;
 

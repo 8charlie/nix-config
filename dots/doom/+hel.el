@@ -1,8 +1,8 @@
 ;;; $DOOMDIR/+hel.el -*- lexical-binding: t; -*-
 
 ;; Helix keys, from hel (https://github.com/helheim-emacs/hel), in place of
-;; Doom's :editor evil. Select first, then act: `x d' deletes a line, `mip s'
-;; puts a cursor on every match in the paragraph, `,' goes back to one.
+;; Doom's :editor evil. You select first, then act. `x d' deletes a line, `mip s'
+;; puts a cursor on every match in the paragraph, and `,' goes back to one cursor.
 
 (use-package! hel
   :hook (doom-after-init . hel-mode)
@@ -16,7 +16,7 @@
 ;;; Leader
 
 ;; Without evil, Doom puts a different leader layout on `C-c'. Load the usual
-;; `SPC' one instead; `M-SPC' opens it while typing and `SPC m' is the
+;; `SPC' one instead. `M-SPC' opens it while typing, and `SPC m' is the
 ;; localleader.
 (unless (doom-context-p 'reload)
   (setcdr doom-leader-map nil)
@@ -28,7 +28,8 @@
       :desc "Actions" "a" #'embark-act
       :desc "window"  "w" 'hel-window-map)
 
-;; what the evil commands left in that layout should do instead
+;; That layout still names evil commands, so remap them to commands that work
+;; without evil.
 (defun +hel/last-buffer ()
   "Switch to the buffer last shown in this window."
   (interactive)
@@ -81,8 +82,8 @@
     "z M" #'+fold/close-all
     "z R" #'+fold/open-all)
 
-  ;; window commands from insert state too; costs C-w's delete-word
-  ;; (C-<backspace> still does it)
+  ;; Make window commands work from insert state too. This replaces C-w's
+  ;; delete-word, which C-<backspace> still does.
   (hel-keymap-global-set :state 'insert
     "C-w"   'hel-window-map
     "C-SPC" #'completion-at-point)
@@ -91,7 +92,7 @@
   (after! conf-mode
     (hel-keymap-set conf-mode-map :state 'insert "C-w" nil))
 
-  ;; Once Esc has nothing left to clear, let it close popups as Doom expects
+  ;; when Esc has nothing left to clear, let it close popups, as Doom expects
   (defadvice! +hel-escape-a (fn &rest args)
     :around #'hel-normal-state-escape
     (if (or hel--extend-selection (region-active-p) hel-search--session
@@ -110,7 +111,7 @@
       "C-k" #'vertico-previous)
 
 
-;; Show the state in the modeline; doom-modeline only knows other modal packages.
+;; Show the state in the modeline, because doom-modeline doesn't support hel.
 (defadvice! +hel-modeline-state-a (fn &rest args)
   :around #'doom-modeline-segment--modals
   (if-let* ((icon (and (bound-and-true-p hel-local-mode)
@@ -128,8 +129,8 @@
 ;;
 ;;; Special buffers
 
-;; These use their own single-key commands. Add the motions, and move what
-;; they displace to where evil-collection had it.
+;; These buffers have their own single-key commands. Add the motions, and move
+;; the commands they replace to the keys evil-collection used.
 (after! (hel magit)
   (hel-keymap-set magit-mode-map :state 'emacs
     "j"   #'next-line
@@ -182,11 +183,11 @@
 ;;
 ;;; Terminals
 
-;; Insert state types into the terminal and normal state moves around its
-;; output, which is ghostel's own read-only mode. Esc goes to whatever program
-;; you're typing into, as in ghostty (Claude Code, yazi, less, nvim, ...),
-;; except at an idle shell prompt, where it enters normal state. `C-g' enters
-;; normal state anywhere; `i' / `a' go back in.
+;; Insert state types into the terminal. Normal state moves around its output,
+;; using ghostel's own read-only mode. Esc goes to the running program (Claude
+;; Code, yazi, less, nvim, ...), as in ghostty, but at an idle shell prompt it
+;; enters normal state. `C-g' enters normal state anywhere, and `i' or `a' goes
+;; back to insert state.
 (after! ghostel
   (setq ghostel-readonly-default-mode 'emacs   ; keep showing new output
         ghostel-readonly-fast-exit nil))       ; letters are motions
@@ -228,8 +229,8 @@
     "C-w"      #'ghostel--send-event
     "C-SPC"    #'ghostel--send-event)
 
-  ;; A fullscreen program (Claude Code, less, ...) keeps its history to itself,
-  ;; so have C-u / C-d page the program rather than the buffer.
+  ;; The buffer doesn't hold a fullscreen program's history (Claude Code, less,
+  ;; ...), so C-u and C-d page the program instead.
   (hel-keymap-set ghostel-mode-map :state 'normal
     "i"   #'ghostel-readonly-exit
     "a"   #'ghostel-readonly-exit

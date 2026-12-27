@@ -62,7 +62,7 @@
     };
     darwinConfigurations.m5 = mkDarwin ./hosts/m5;
 
-    # format whole repo except hardware.nix. runs from flake root
+    # Formats the whole repo except the generated hardware.nix files.
     formatter = forSystems (pkgs:
       pkgs.writeShellScriptBin "fmt" ''
         cd "''${PRJ_ROOT:-.}"
@@ -78,8 +78,8 @@
         touch $out
       '';
 
-      # flake check ignores darwinConfigurations; taking the drvPath evaluates m5
-      # without building it, so this works on linux too
+      # `nix flake check` ignores darwinConfigurations. Taking the drvPath
+      # evaluates m5 without building it, so this works on Linux too.
       m5 = pkgs.writeText "m5-evaluates" (
         builtins.unsafeDiscardStringContext self.darwinConfigurations.m5.system.drvPath
       );

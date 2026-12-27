@@ -1,13 +1,11 @@
-# Apps that follow Dux Shell's wallpaper colors. The shell regenerates its
-# color files (via matugen) on every wallpaper change; these hook apps up to
-# them.
+# Makes apps follow Dux Shell's wallpaper colors. The shell regenerates its
+# color files with matugen on every wallpaper change.
 {pkgs, ...}: let
   kde = pkgs.kdePackages;
   # KDE apps (Dolphin, the file dialog) read their colors from the groups in
-  # kdeglobals, which only plasma-apply-colorscheme fills in; it also tells
-  # running KDE apps to repaint. It skips a scheme that is already current,
-  # and the shell rewrites the same scheme name each time, so the name is
-  # cleared first.
+  # kdeglobals, which only plasma-apply-colorscheme fills in. It also tells
+  # running KDE apps to repaint. It skips a scheme that is already current, and
+  # the shell reuses one scheme name, so clear the name first.
   applyKdeColors = pkgs.writeShellScript "apply-kde-colors" ''
     ${kde.kconfig}/bin/kwriteconfig6 --file kdeglobals --group General --key ColorScheme --delete
     exec ${kde.plasma-workspace}/bin/plasma-apply-colorscheme DankMatugen
@@ -29,9 +27,9 @@ in {
     pathConfig.PathChanged = "%h/.local/share/color-schemes/DankMatugen.colors";
   };
 
-  # Discord (Vencord): enable the theme the shell writes. Checked on each
-  # switch, since a running Discord can write its own copy of the settings
-  # back over this file.
+  # Enable the theme the shell writes for Discord (Vencord). Every switch checks
+  # it again, because a running Discord can overwrite this file with its own
+  # copy of the settings.
   home-manager.users.charlie = {lib, ...}: {
     home.activation.vencordTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
       f="$HOME/.config/Vencord/settings/settings.json"

@@ -1,6 +1,6 @@
-# File dialogs that go through xdg-desktop-portal (Firefox's save and upload
-# dialogs, Chromium/Electron apps, GTK4 apps) use KDE's file dialog. Only
-# FileChooser comes from the KDE portal; everything else keeps its backend.
+# Use KDE's file dialog for apps that open theirs through xdg-desktop-portal,
+# such as Firefox, Chromium, Electron and GTK4 apps. Only FileChooser comes from
+# the KDE portal. Everything else keeps its backend.
 {
   config,
   lib,
@@ -19,8 +19,8 @@ in {
   };
 
   # dbus-broker starts the portal through this unit, but the package installs
-  # it under share/systemd/user, which NixOS doesn't link; the fields below
-  # can go once it ships in lib/systemd/user (keep the environment).
+  # it under share/systemd/user, which NixOS doesn't link. Once it ships in
+  # lib/systemd/user, everything here except the environment can go.
   systemd.user.services.plasma-xdg-desktop-portal-kde = {
     description = "Xdg Desktop Portal For KDE";
     partOf = ["graphical-session.target"];
@@ -30,8 +30,8 @@ in {
       ExecStart = "${portal}/libexec/xdg-desktop-portal-kde";
       Slice = "session.slice";
     };
-    # KDE's own Qt theme. The session-wide gtk3 one gives the dialog
-    # Adwaita's icons, which lack KDE's icon names and vanish on dark
+    # Use KDE's own Qt theme. The session-wide gtk3 one gives the dialog
+    # Adwaita's icons, which lack KDE's icon names and are invisible on dark
     # backgrounds.
     environment = {
       QT_QPA_PLATFORMTHEME = "kde";

@@ -1,5 +1,5 @@
 {
-  # Universal defaults only; optional common modules are selected by profiles.
+  # Only the modules every host needs. Profiles and hosts import the rest.
   imports = [
     ./features.nix
     ./gc.nix

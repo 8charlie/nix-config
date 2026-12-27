@@ -6,7 +6,7 @@
 }: let
   dotsPath = "${config.home.homeDirectory}/.dotfiles/dots";
 
-  # dirs that only make sense on one platform; everything else is linked on both
+  # dirs for one platform only; everything else is linked on both
   linuxOnly = ["niri"];
   darwinOnly = ["hammerspoon"];
   excluded =
@@ -14,10 +14,10 @@
     then linuxOnly
     else darwinOnly;
 
-  # apps that also write their own state into their config dir: link these
-  # dirs' entries one by one instead, so ~/.config/<name> is a real dir and the
-  # state lands outside the repo. Each lists the state files to carry out of
-  # dots/<name> when the dir first stops being a single link (see below).
+  # These apps also write state into their config dir, so link the dir's entries
+  # one by one. ~/.config/<name> is then a real dir, and the state lands outside
+  # the repo. Each app lists the state files to move out of dots/<name> when its
+  # dir first stops being a single link (see below).
   linkEntries = {
     fish = ["fish_variables"];
     zed = [];
@@ -45,12 +45,11 @@ in {
   xdg.configFile = lib.concatMapAttrs linkDir dirs;
   home.file = lib.mapAttrs (name: _: linkTo name) files;
 
-  # A dir newly in linkEntries is still a single link into dots/ from the
+  # A dir newly added to linkEntries is still a single link into dots/ from the
   # previous generation. Home-manager would see the files behind it as
-  # conflicts and, with backupFileExtension set, rename them inside the repo
-  # and leave self-referencing links, so swap that old link for a real dir
-  # before it checks, and move the app's state files into it rather than leave
-  # them behind in the repo.
+  # conflicts. With backupFileExtension set, it would rename them inside the
+  # repo and leave links that point to themselves. So before it checks, replace
+  # the old link with a real dir and move the app's state files there.
   home.activation.unlinkWholeDirs = lib.hm.dag.entryBefore ["checkLinkTargets"] (
     lib.concatStrings (lib.mapAttrsToList (name: state: ''
         dir=${lib.escapeShellArg "${config.xdg.configHome}/${name}"}

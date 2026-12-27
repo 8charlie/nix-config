@@ -1,8 +1,8 @@
 return {
 	{
 		"lervag/vimtex",
-		-- vimtex loads itself per filetype already, and lazy-loading it breaks
-		-- inverse search from the PDF viewer
+		-- vimtex already loads itself per filetype. Lazy-loading it breaks inverse
+		-- search from the PDF viewer.
 		lazy = false,
 		init = function()
 			-- plain "zathura" needs xdotool, which can't see windows under Wayland

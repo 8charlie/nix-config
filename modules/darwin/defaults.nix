@@ -1,5 +1,4 @@
 {
-  # Shared desktop preferences for Darwin workstations.
   system.defaults.dock = {
     autohide = true;
     show-recents = false;
@@ -9,7 +8,7 @@
     showhidden = true;
     mouse-over-hilite-stack = true;
 
-    # zero out animations
+    # no animations
     autohide-delay = 0.0;
     autohide-time-modifier = 0.0;
     expose-animation-duration = 0.0;
@@ -21,7 +20,7 @@
     wvous-bl-corner = 1;
     wvous-br-corner = 1;
   };
-  # KEYBOARD / GLOBAL
+
   system.defaults.NSGlobalDomain = {
     InitialKeyRepeat = 15; # lower = shorter delay before repeat
     KeyRepeat = 2; # lower = faster repeat
@@ -33,7 +32,7 @@
     AppleShowScrollBars = "WhenScrolling";
     NSAutomaticWindowAnimationsEnabled = false; # windows appear without the zoom-in
     AppleSpacesSwitchOnActivate = false; # don't switch Spaces implicitly when activating an app
-    NSWindowShouldDragOnGesture = true; # Cmd+Ctrl drag anywhere on a window (PaperWM intercepts for tiled)
+    NSWindowShouldDragOnGesture = true; # Cmd+Ctrl drags a window from anywhere; PaperWM handles tiled ones
     AppleKeyboardUIMode = 3; # tab through all dialog controls
     NSNavPanelExpandedStateForSaveMode = true;
   };
@@ -61,13 +60,13 @@
   #system.defaults.trackpad.Clicking = true;
   #system.defaults.trackpad.TrackpadThreeFingerDrag = true;
 
-  # hammerspoon reads ~/.hammerspoon unless told otherwise; point it at
-  # ~/.config/hammerspoon so its config is linked like the rest of dots/
+  # Hammerspoon reads ~/.hammerspoon by default. Point it at
+  # ~/.config/hammerspoon so its config is linked like the rest of dots/.
   system.defaults.CustomUserPreferences."org.hammerspoon.Hammerspoon" = {
     MJConfigFile = "~/.config/hammerspoon/init.lua";
   };
 
-  # ================== UNSHITTIFY (from ncc's darwin-unshittify) ==================
+  # The rest comes from ncc's darwin-unshittify.
   system.defaults.loginwindow.GuestEnabled = false;
 
   # require password immediately after sleep / screensaver
@@ -76,7 +75,8 @@
 
   system.defaults.LaunchServices.LSQuarantine = false; # no "are you sure you want to open" nag
 
-  # personalized ads off (no native option → raw preferences-domain write)
+  # nix-darwin has no option for personalized ads, so write the preference
+  # directly
   system.defaults.CustomUserPreferences."com.apple.AdLib" = {
     allowApplePersonalizedAdvertising = false;
   };

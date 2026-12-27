@@ -7,8 +7,8 @@
     default = ["gnome" "gtk"];
     "org.freedesktop.impl.portal.ScreenCast" = ["gnome"];
     "org.freedesktop.impl.portal.Screenshot" = ["gnome"];
-    # FileChooser is set in ./filechooser.nix (KDE). Not the gnome portal's:
-    # that one is Nautilus, which glitches outside a GNOME session (save
-    # dialogs stuck in an empty location, e.g. Zotero's export)
+    # ./filechooser.nix sets FileChooser to KDE's. The gnome portal uses
+    # Nautilus, whose save dialogs get stuck in an empty location outside a
+    # GNOME session (e.g. Zotero's export).
   };
 }

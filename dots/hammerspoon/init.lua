@@ -1,5 +1,5 @@
--- PaperWM.spoon is pinned in flake.lock and linked into ~/.local/share by
--- home/hammerspoon.nix, so tell hs.loadSpoon where to look for it
+-- home/hammerspoon.nix links PaperWM.spoon, pinned in flake.lock, into
+-- ~/.local/share. Tell hs.loadSpoon to look there.
 package.path = os.getenv("HOME") .. "/.local/share/hammerspoon/Spoons/?.spoon/init.lua;" .. package.path
 
 PaperWM = hs.loadSpoon("PaperWM")
@@ -12,8 +12,8 @@ hs.window.animationDuration = 0 -- place windows instantly, like `animations { o
 hs.autoLaunch(true) -- register as a login item
 
 -- PaperWM changes Space by opening Mission Control and pressing a thumbnail.
--- ISSCli (built in home/hammerspoon.nix) posts a trackpad swipe too fast to
--- animate instead; Mission Control stays as the fallback if that doesn't land
+-- Instead, use ISSCli (built in home/hammerspoon.nix), which posts a trackpad
+-- swipe too fast to animate. If the swipe doesn't work, use Mission Control.
 local isscli = os.getenv("HOME") .. "/.local/share/hammerspoon/ISSCli"
 local mission_control = PaperWM.space.MissionControl
 local mission_control_goto = mission_control.gotoSpace
@@ -23,11 +23,11 @@ function mission_control:gotoSpace(space_id)
 	local screen = hs.screen(hs.spaces.spaceDisplay(space_id))
 	local index = screen and hs.fnutils.indexOf(hs.spaces.allSpaces()[screen:getUUID()], space_id)
 	if index and hs.fs.attributes(isscli) then
-		-- the swipe lands on whichever display holds the cursor
+		-- the swipe changes Space on whichever display holds the cursor
 		if hs.mouse.getCurrentScreen() ~= screen then hs.mouse.absolutePosition(screen:frame().center) end
 		hs.task.new(isscli, nil, { "index", tostring(index) }):start()
-		-- PaperWM focuses a window next, and doing that before the swipe lands
-		-- makes macOS start a slow switch of its own, so wait here (up to 0.5s)
+		-- PaperWM focuses a window next. If it does that before the swipe
+		-- finishes, macOS starts a slow switch of its own. Wait up to 0.5s.
 		for _ = 1, 250 do
 			if hs.spaces.activeSpaceOnScreen(screen) == space_id then return true end
 			hs.timer.usleep(2000)
@@ -46,7 +46,7 @@ local hotkeys = {
 	focus_up = { mod, "k" },
 	focus_right = { mod, "l" },
 
-	-- left/right carry the whole column, up/down reorder within it
+	-- left/right move the whole column, up/down reorder within it
 	swap_left = { mod_shift, "h" },
 	swap_down = { mod_shift, "j" },
 	swap_up = { mod_shift, "k" },
@@ -58,18 +58,18 @@ local hotkeys = {
 	increase_width = { mod, "=" },
 	center_window = { { "alt", "ctrl" }, "c" },
 
-	-- no niri binds to copy for these: drop the focused window into the bottom
-	-- of the column on its left / pop it back out into a column of its own
+	-- These have no niri bind to copy. slurp_in moves the focused window to the
+	-- bottom of the column on its left. barf_out moves it to its own column.
 	slurp_in = { mod, "i" },
 	barf_out = { mod, "o" },
-	toggle_stack = { mod, "w" }, -- nearest thing to niri's tabbed columns
+	toggle_stack = { mod, "w" }, -- closest to niri's tabbed columns
 
 	toggle_floating = { mod_shift, "t" },
-	refresh_windows = { mod_shift, "r" }, -- re-scan and retile if a window gets lost
+	refresh_windows = { mod_shift, "r" }, -- find and retile windows PaperWM has lost
 }
 
--- workspaces are Mission Control desktops, counted left to right. moving a
--- window still drives Mission Control: macOS 26 lets nothing else do it
+-- Workspaces are Mission Control desktops, counted left to right. Moving a
+-- window still opens Mission Control, because macOS 26 allows no other way.
 for i = 1, 9 do
 	hotkeys["switch_space_" .. i] = { mod, tostring(i) }
 	hotkeys["move_window_" .. i] = { mod_shift, tostring(i) }
@@ -77,8 +77,8 @@ end
 
 PaperWM:bindHotkeys(hotkeys)
 
--- niri's `set-column-width "50%"`, which PaperWM has no action for: two such
--- windows and the gap between them fill the screen, like cycle_width's 1/2
+-- PaperWM has no action for niri's `set-column-width "50%"`. Two windows of this
+-- width and the gap between them fill the screen, like cycle_width's 1/2.
 hs.hotkey.bind(mod, "s", function()
 	local window = hs.window.focusedWindow()
 	if not window then return end
@@ -90,9 +90,10 @@ hs.hotkey.bind(mod, "s", function()
 	PaperWM:tileSpace(hs.spaces.windowSpaces(window)[1])
 end)
 
--- Cmd+Ctrl matches macOS's NSWindowShouldDragOnGesture: PaperWM intercepts it
--- to pan/lift tiled windows, and lets clicks on floating windows fall through
--- to the native window drag instead of grabbing the tiled window behind them
+-- Cmd+Ctrl is also the drag gesture macOS uses for NSWindowShouldDragOnGesture.
+-- PaperWM handles it for tiled windows, to pan or lift them. On a floating
+-- window, the handler below leaves the click to macOS. Otherwise PaperWM would
+-- grab the tiled window behind it.
 local drag_mod = { "cmd", "ctrl" }
 local lift_mod = { "cmd", "ctrl", "shift" }
 PaperWM.drag_window = drag_mod
@@ -121,20 +122,21 @@ do
 end
 
 -- macOS makes every native tab (Ghostty's, for one) a window of its own, and
--- PaperWM tiles background tabs too, as invisible windows. give each group of
--- tabs one slot instead, handed to whichever tab is showing. drop this if
--- PaperWM learns about tabs: https://github.com/mogenson/PaperWM.spoon/issues/39
+-- PaperWM tiles background tabs too, as invisible windows. Give each group of
+-- tabs one slot instead, and put whichever tab is showing in it. Drop this if
+-- PaperWM supports tabs: https://github.com/mogenson/PaperWM.spoon/issues/39
 do
 	local state, floating = PaperWM.state, PaperWM.floating
 	local seen = {} -- every window that has had a slot, by id
-	local tabbed = {} -- whether it was one of several tabs then
+	local tabbed = {} -- whether that window was one of several tabs, by id
 	local watchers = {} -- by pid
 	local timers = {} -- referenced here so they aren't garbage collected
 
 	local function is_managed(window) return state.isTiled(window:id()) or floating.isFloating(window) end
 	local function is_showing(window) return #(hs.spaces.windowSpaces(window) or {}) > 0 end
 	local function is_closed(window) return window:size().w == 0 end
-	-- isVisible only means neither minimized nor hidden
+	-- isVisible is also true for background tabs; it only rules out minimized and
+	-- hidden windows
 	local function is_background_tab(window)
 		return not is_showing(window) and not is_closed(window) and window:isVisible()
 	end
@@ -184,8 +186,8 @@ do
 			state.windowList(index.space, index.col)[index.row] = tab
 			state.uiWatcherCreate(tab)
 		end
-		-- have the filter look for a tab it missed, from before Hammerspoon
-		-- started, or it won't say when that tab closes
+		-- The filter can miss a tab opened before Hammerspoon started. Make it
+		-- look again, or it won't report when that tab closes.
 		if not hs.fnutils.contains(PaperWM.window_filter:getWindows(), tab) then
 			hs.window.filter.switchedToSpace(-1)
 		end
@@ -196,13 +198,13 @@ do
 		if state.isTiled(window:id()) then PaperWM:tileSpace(hs.spaces.windowSpaces(window)[1], window) end
 	end
 
-	-- give a tab that was opened, switched to or merged in the slot of the one
-	-- it covers, and a slot to any tab that was pulled out into a window
+	-- When a tab is opened, switched to or merged in, give it the slot of the tab
+	-- it covers. Give a new slot to any tab that was pulled out into a window.
 	local function sync(window)
 		if not is_showing(window) then return end
 		local had_slot = is_managed(window)
 		local covered = siblings(window, seen, function(other)
-			-- without a slot, this may also be the tab after one that closed
+			-- a window without a slot may also be replacing a tab that closed
 			return is_managed(other) and (is_background_tab(other) or not had_slot and is_closed(other))
 		end)
 		for i, gone in ipairs(covered) do
@@ -220,8 +222,8 @@ do
 		if #covered + #pulled_out > 0 then tile(window) end
 	end
 
-	-- as far as macOS reports, switching tabs changes an app's main window but
-	-- not its focused one, which is all hs.window.filter listens for
+	-- When you switch tabs, macOS reports a new main window for the app but not a
+	-- new focused window. hs.window.filter only listens for the focused window.
 	local create_watcher = state.uiWatcherCreate
 	function state.uiWatcherCreate(window)
 		create_watcher(window)
@@ -242,7 +244,7 @@ do
 			soon(function() handle_tabs(window, event, wm, true) end)
 		end
 		if event == "windowFocused" and is_background_tab(window) then
-			-- the filter missed a switch and means the tab that's showing now
+			-- the filter missed a tab switch, so use the tab that is showing now
 			window = window:application():focusedWindow() or window
 		end
 		if event == "windowFocused" or event == "windowVisible" then
@@ -255,8 +257,8 @@ do
 		elseif event == "windowNotVisible" then
 			if not is_managed(window) then return end
 			if not settled and tabbed[window:id()] then return once_settled() end
-			-- if this was a tab, the next one shows without an event, and
-			-- PaperWM would move focus to a neighbouring window
+			-- If this was a tab, the next tab shows without an event. PaperWM
+			-- would then move focus to a neighbouring window.
 			local app = not is_showing(window) and window:application()
 			local next_tab = app and siblings(window, app:allWindows(), function(other)
 				return is_showing(other) and not is_managed(other) and other:isStandard() and other:isMaximizable()
@@ -291,13 +293,14 @@ PaperWM.window_filter:subscribe(
 
 PaperWM:start()
 
--- a menu bar strip showing the current Space's windows, the way a bar's
--- workspace widget would on niri: the Space number in an accent-coloured
--- pill, then an app icon per window, columns left to right with a column's
--- rows packed together and floating windows last. the focused window is
--- underlined and the rest dimmed. hover it for names, click to pick a window
+-- A menu bar strip that shows the current Space's windows, like a workspace
+-- widget in a niri bar. The Space number comes first, in an accent-coloured
+-- pill, then an app icon per window. Columns go left to right, with less space
+-- between windows in the same column, and floating windows come last. The focused
+-- window is underlined and the rest are dimmed. Hover for names, or click to
+-- pick a window.
 local icon_size = 20 -- points; app icons carry about 2pt of clear margin
-local icon_step = 18 -- advance per window, eating into that margin
+local icon_step = 18 -- distance between icons; less than icon_size, so margins overlap
 local column_gap = 4 -- extra space between columns
 local dim = 0.55 -- opacity of the windows that aren't focused
 local max_menu = 70 -- characters of a window title the menu shows
@@ -344,7 +347,7 @@ local function space_number(space)
 	end
 end
 
--- the icon macOS shows for the app, in whatever style (tinted, dark) is set
+-- the icon macOS shows for the app, in the current style (tinted, dark, ...)
 local icons = {} -- by bundle id, looked up once each
 local generic_icon = hs.image.iconForFileType("com.apple.application-bundle")
 local function app_icon(window)
@@ -354,7 +357,7 @@ local function app_icon(window)
 	return id and icons[id] or generic_icon
 end
 
--- the strip in words, for its tooltip: "Ghostty · [Firefox] · Emacs/Code"
+-- the strip as text, for its tooltip, e.g. "Ghostty · [Firefox] · Emacs/Code"
 local function strip_text(columns, floating)
 	local function label(window)
 		local name = app_name(window)
@@ -446,9 +449,9 @@ WindowStrip.update = hs.timer.delayed.new(0.05, function()
 	WindowStrip.menubar:setTooltip(strip_text(columns, floating))
 end)
 
--- every PaperWM change to a Space (open, close, swap, slurp, move to another
--- Space) ends in a retile, so redraw after each; focus and Space switches
--- can happen without one
+-- Every PaperWM change to a Space (open, close, swap, slurp, move to another
+-- Space) ends in a retile, so redraw after each one. Focus and Space changes can
+-- happen without a retile, so watch for those too.
 local tile_space = PaperWM.tiling.tileSpace
 PaperWM.tiling.tileSpace = function(...)
 	tile_space(...)

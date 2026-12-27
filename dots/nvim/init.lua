@@ -14,9 +14,8 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("plugins")
 
--- theme
-vim.cmd.colorscheme("gruvbox")                    -- theme
-vim.api.nvim_set_hl(0, "Normal", { bg = "NONE" }) -- removes neovim background so we have terminal background color instead
+vim.cmd.colorscheme("gruvbox")
+vim.api.nvim_set_hl(0, "Normal", { bg = "NONE" }) -- use the terminal's background
 
 -- tabs, 4 columns wide
 vim.o.expandtab = false
@@ -25,9 +24,9 @@ vim.o.shiftwidth = 4
 
 vim.o.number = true
 vim.o.relativenumber = true
-vim.o.ignorecase = true    -- search is case insensitive
-vim.o.smartcase = true     -- search is case sensitive if capital letter
-vim.o.inccommand = "split" -- previews what youll replace stuff with during replace
+vim.o.ignorecase = true    -- searches ignore case
+vim.o.smartcase = true     -- unless they contain a capital letter
+vim.o.inccommand = "split" -- preview :s replacements in a split
 vim.o.splitbelow = true
 vim.o.splitright = true
 
@@ -55,8 +54,8 @@ local key = vim.keymap.set
 
 key({ 'n', 'v' }, '<leader>y', '"+y')
 key({ 'n', 'v' }, '<leader>d', '"+d')
-key("n", "<leader>rc", ":%s/<C-r><C-w>//g<Left><Left>") -- replace under cursor
-key("n", "<down>", ":resize +2<cr>")                    -- resizes windows
+key("n", "<leader>rc", ":%s/<C-r><C-w>//g<Left><Left>") -- replace the word under the cursor
+key("n", "<down>", ":resize +2<cr>")                    -- resize windows
 key("n", "<up>", ":resize -2<cr>")
 key("n", "<right>", ":vertical resize +2<cr>")
 key("n", "<left>", ":vertical resize -2<cr>")
@@ -66,10 +65,10 @@ key("n", ",k", "<c-w>k")
 key("n", ",l", "<c-w>l")
 key("n", "<TAB>", ":bnext<cr>")                               -- next buffer
 key("n", "<S-TAB>", ":bprevious<cr>")                         -- previous buffer
-key("n", "<C-d>", "<C-d>zz")                                  -- centers screen after ctrl d
-key("n", "<C-u>", "<C-u>zz")                                  -- centers screen after ctrl u
-key("n", "<leader>b", ":lua vim.diagnostic.open_float()<cr>") -- open floating window for error/warnings
-key("n", "<leader>n", ":lua vim.diagnostic.setloclist()<cr>") -- show all errors
+key("n", "<C-d>", "<C-d>zz")                                  -- half a page, then centre the cursor
+key("n", "<C-u>", "<C-u>zz")
+key("n", "<leader>b", ":lua vim.diagnostic.open_float()<cr>") -- show diagnostics in a floating window
+key("n", "<leader>n", ":lua vim.diagnostic.setloclist()<cr>") -- list the buffer's diagnostics
 
 -- plugin binds
 key("n", "<leader>g", ":Pick grep_live<cr>")
