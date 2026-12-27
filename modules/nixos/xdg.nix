@@ -1,41 +1,17 @@
 {
-  # Stop assorted tools from dumping dotfiles/dot-dirs straight into $HOME by
-  # pointing them at the XDG base dirs.
+  # Additions to ../common/xdg.nix that macOS lacks or, for HISTFILE, sets
+  # differently.
   environment.sessionVariables = {
-    # Set these explicitly as some applications only follow XDG when the
-    # variables are present, even though these are the specification defaults.
-    XDG_CONFIG_HOME = "$HOME/.config";
-    XDG_DATA_HOME = "$HOME/.local/share";
-    XDG_CACHE_HOME = "$HOME/.cache";
-    XDG_STATE_HOME = "$HOME/.local/state";
-
     # ---- config -> ~/.config ----
-    CLAUDE_CONFIG_DIR = "$HOME/.config/claude";
-    GIT_CONFIG_GLOBAL = "$HOME/.config/git/config";
     GTK2_RC_FILES = "$HOME/.config/gtk-2.0/gtkrc";
-    IPYTHONDIR = "$HOME/.config/ipython";
-    NPM_CONFIG_USERCONFIG = "$HOME/.config/npm/npmrc";
-    WGETRC = "$HOME/.config/wget/wgetrc";
-
-    # opts jupyter into platformdirs: config -> ~/.config/jupyter,
-    # data -> ~/.local/share/jupyter (unchanged), runtime -> XDG. Also silences
-    # the "migrate to jupyter_platform_dirs" deprecation warning.
-    JUPYTER_PLATFORM_DIRS = "1";
-
-    # ---- data -> ~/.local/share ----
-    CARGO_HOME = "$HOME/.local/share/cargo";
 
     # ---- cache -> ~/.cache ----
     CUDA_CACHE_PATH = "$HOME/.cache/nvidia/ComputeCache";
     ICEAUTHORITY = "$HOME/.cache/ICEauthority";
-    NPM_CONFIG_CACHE = "$HOME/.cache/npm";
     XCOMPOSECACHE = "$HOME/.cache/X11/xcompose";
 
     # ---- state / history -> ~/.local/state ----
-    # (parent dirs pre-created below; these tools won't mkdir them themselves)
     HISTFILE = "$HOME/.local/state/bash/history";
-    PYTHON_HISTORY = "$HOME/.local/state/python/history"; # python >= 3.13
-    NODE_REPL_HISTORY = "$HOME/.local/state/node/history";
   };
 
   # Some tools write the file but not its parent directory. Wget also needs a

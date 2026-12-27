@@ -6,6 +6,7 @@
     ../../modules/common/helix.nix
     ../../modules/common/latex.nix
     ../../modules/common/neovim.nix
+    ../../modules/common/xdg.nix
     ../../modules/common/zed.nix
     ../../modules/nixos/home-manager.nix
     ../../modules/nixos/boot/quiet.nix
