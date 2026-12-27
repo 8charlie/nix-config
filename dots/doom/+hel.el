@@ -57,12 +57,7 @@
 
 (after! hel
   (hel-keymap-global-set :state '(normal emacs)
-    "SPC" 'doom/leader
-    ;; switch between windows, as in neovim
-    ", h" #'windmove-left
-    ", j" #'windmove-down
-    ", k" #'windmove-up
-    ", l" #'windmove-right)
+    "SPC" 'doom/leader)
 
   (hel-keymap-global-set :state 'normal
     "K"   #'+lookup/documentation
