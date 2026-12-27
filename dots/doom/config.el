@@ -1,5 +1,8 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
+;; Helix keys, in place of evil. Loaded first, since it resets the leader map.
+(load! "+hel")
+
 ;; BlexMono matches ghostty (dots/ghostty/config); IBM Plex Sans is its
 ;; proportional sibling so prose and inline code share the same shapes.
 (setq doom-font (font-spec :family "BlexMono Nerd Font" :size 11.0)
@@ -102,38 +105,6 @@
   (require 'server)
   (unless (server-running-p)
     (server-start)))
-
-;; Esc goes to whatever program you're typing into, as in ghostty (Claude
-;; Code, yazi, less, nvim, ...), except at an idle shell prompt, where evil is
-;; the vi mode (fish turns its own off in ghostel) and Esc enters normal state.
-;; `C-g' enters normal state anywhere; `i' / `a' go back in. `C-c C-r'
-;; overrides one buffer.
-(after! evil-ghostel
-  (setq evil-ghostel-escape 'terminal))
-
-(defun +ghostel-shell-at-prompt-p ()
-  "Non-nil if this terminal is a shell at its prompt, with nothing running."
-  (and (bound-and-true-p ghostel--pid)
-       (member (alist-get 'comm (process-attributes ghostel--pid))
-               '("fish" "bash" "zsh" "sh"))
-       (not (ghostel-command-running-p))))
-
-(defadvice! +ghostel-escape-at-shell-prompt-a (fn)
-  "Make Esc enter normal state at an idle shell prompt; see above."
-  :around #'evil-ghostel--escape
-  (let ((evil-ghostel--escape-mode
-         (if (and (eq evil-ghostel--escape-mode 'terminal)
-                  (+ghostel-shell-at-prompt-p))
-             'evil
-           evil-ghostel--escape-mode)))
-    (funcall fn)))
-
-;; A fullscreen program (Claude Code, less, ...) keeps its history to itself, so
-;; in normal state have C-u / C-d page the program rather than the buffer.
-(map! :after evil-ghostel
-      :map evil-ghostel-mode-map
-      :n "C-u" (cmds! (ghostel-alt-screen-p) (cmd! (ghostel-send-key "prior")))
-      :n "C-d" (cmds! (ghostel-alt-screen-p) (cmd! (ghostel-send-key "next"))))
 
 ;; British English spell checking in text modes (markdown, latex, org, ...), as
 ;; in the neovim ftplugins. `z=' corrects, `zg' adds a word, `]s' / `[s' jump.
@@ -276,13 +247,7 @@
           (inhibit-same-window . t)))
   (map! :leader
         :desc "Agent shell" "o c" #'agent-shell
-        :desc "Antigravity shell" "o g" #'agent-shell-antigravity-start-agent)
-  :config
-  ;; Let the diff review's own keys (y, n, p, q, RET) through evil. Its `q' kills
-  ;; the buffer, which is what prompts to accept or reject; evil-collection's
-  ;; diff-mode keys would only bury it.
-  (evil-make-overriding-map agent-shell-diff-mode-map 'normal)
-  (add-hook! 'agent-shell-diff-mode-hook (evil-collection-diff-mode -1)))
+        :desc "Antigravity shell" "o g" #'agent-shell-antigravity-start-agent))
 
 
 ;;
@@ -296,17 +261,6 @@
       :desc "Find file from here" "f F"
       (cmd! (+vertico/consult-fd-or-find default-directory)))
 
-;; evil-markdown and evil-org take gj/gk for heading/element navigation; give
-;; them back to visual-line movement, as in vim
-(map! :after evil-markdown
-      :map evil-markdown-mode-map
-      :nv "gj" #'evil-next-visual-line
-      :nv "gk" #'evil-previous-visual-line)
-(map! :after evil-org
-      :map evil-org-mode-map
-      :nv "gj" #'evil-next-visual-line
-      :nv "gk" #'evil-previous-visual-line)
-
 ;; Smooth scrolling for the mouse wheel. Doom's :ui smooth-scroll uses
 ;; ultra-scroll, which doesn't interpolate wheel mice; the built-in mode does.
 (setq pixel-scroll-precision-interpolation-factor 1.0) ; distance per notch
@@ -314,26 +268,3 @@
 ;; leave PageUp / PageDown to the buffer's own bindings (terminals, ...)
 (define-key pixel-scroll-precision-mode-map [prior] nil)
 (define-key pixel-scroll-precision-mode-map [next] nil)
-
-;; centre the screen after a half-page scroll, as in neovim
-(defun +scroll-down-centred (&optional count)
-  "Scroll down half a page (or COUNT lines), then centre the cursor line."
-  (interactive "P")
-  (evil-scroll-down count)
-  (evil-scroll-line-to-center nil))
-(defun +scroll-up-centred (&optional count)
-  "Scroll up half a page (or COUNT lines), then centre the cursor line."
-  (interactive "P")
-  (evil-scroll-up count)
-  (evil-scroll-line-to-center nil))
-(map! :n "C-d" #'+scroll-down-centred
-      :n "C-u" #'+scroll-up-centred)
-
-;; switch between windows, as in neovim; costs `,' (reverse f/t repeat) there too
-(map! :n ",h" #'evil-window-left
-      :n ",j" #'evil-window-down
-      :n ",k" #'evil-window-up
-      :n ",l" #'evil-window-right)
-
-;; window commands from insert state too; costs C-w's delete-word (C-<backspace> still does it)
-(map! :i "C-w" #'evil-window-map)

@@ -17,7 +17,7 @@ set fish_cursor_insert line
 fish_add_path -g ~/.local/bin
 #export LD_LIBRARY_PATH="$NIX_LD_LIBRARY_PATH"
 
-# Inside Doom's ghostel, evil already gives the buffer a normal mode, so a
+# Inside Doom's ghostel, hel already gives the buffer a normal mode, so a
 # second vi layer only fights it over Esc; normal terminals keep vi mode.
 # Ghostel injects its own fish integration automatically (cd tracking, prompts,
 # and `ghostel_cmd`).

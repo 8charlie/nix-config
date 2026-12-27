@@ -19,10 +19,7 @@
     if m == null
     then throw "dots/doom/packages.el has no :pin for ${pkg}"
     else builtins.head m;
-  ghostelRev =
-    lib.throwIfNot (pinOf "evil-ghostel" == pinOf "ghostel")
-    "dots/doom/packages.el pins ghostel and evil-ghostel to different revs"
-    (pinOf "ghostel");
+  ghostelRev = pinOf "ghostel";
 
   # Build ghostel's native libghostty module from source rather than letting
   # `M-x ghostel-download-module' fetch an unverified binary from GitHub

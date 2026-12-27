@@ -71,9 +71,9 @@ Charlie applies changes, since they need sudo:
 ## Gotchas
 
 - ghostel's native module is built by Nix in `modules/common/doom-emacs.nix`
-  from the `:pin` in `dots/doom/packages.el`. To bump it, change both ghostel
-  `:pin`s and build. Nix fails on the src hash, then on the `zigDeps` hash,
-  and reports each new value to copy in.
+  from the `:pin` in `dots/doom/packages.el`. To bump it, change the `:pin` and
+  build. Nix fails on the src hash, then on the `zigDeps` hash, and reports
+  each new value to copy in.
 - m5's Homebrew uses `onActivation.cleanup = "uninstall"`: any cask missing
   from `modules/darwin/homebrew.nix` gets uninstalled.
 - `allowInsecurePredicate` in `modules/nixos/desktop/packages.nix` makes
