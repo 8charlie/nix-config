@@ -17,11 +17,9 @@ set fish_cursor_insert line
 fish_add_path -g ~/.local/bin
 #export LD_LIBRARY_PATH="$NIX_LD_LIBRARY_PATH"
 
-# In Doom's ghostel, hel already gives the buffer a normal mode, and fish's vi
-# mode would also want Esc. Other terminals keep vi mode. Ghostel loads its own
-# fish integration (cd tracking, prompts and `ghostel_cmd`).
+# Doom's ghostel loads its own fish integration (cd tracking, prompts and
+# `ghostel_cmd`).
 if test "$INSIDE_EMACS" = ghostel
-    fish_default_key_bindings
     # open git commits, Alt+E command edits, etc. in this Emacs, not a nested helix
     set -gx EDITOR emacsclient
     set -gx VISUAL emacsclient

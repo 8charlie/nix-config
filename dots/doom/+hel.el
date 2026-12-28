@@ -186,28 +186,18 @@
 ;;
 ;;; Terminals
 
-;; Insert state types into the terminal. Normal state moves around its output,
-;; using ghostel's own read-only mode. Esc goes to the running program (Claude
-;; Code, yazi, less, nvim, ...), as in ghostty, but at an idle shell prompt it
-;; enters normal state. `C-g' enters normal state anywhere, and `i' or `a' goes
-;; back to insert state.
+;; Insert state types into the terminal, and Esc goes to whatever is running there
+;; (fish's vi mode, Claude Code, yazi, less, nvim, ...), as in ghostty. `C-g'
+;; enters normal state, which moves around the output using ghostel's own
+;; read-only mode. `i' or `a' goes back to insert state.
 (after! ghostel
   (setq ghostel-readonly-default-mode 'emacs   ; keep showing new output
         ghostel-readonly-fast-exit nil))       ; letters are motions
 
-(defun +ghostel-shell-at-prompt-p ()
-  "Non-nil if this terminal is a shell at its prompt, with nothing running."
-  (and (bound-and-true-p ghostel--pid)
-       (member (alist-get 'comm (process-attributes ghostel--pid))
-               '("fish" "bash" "zsh" "sh"))
-       (not (ghostel-command-running-p))))
-
 (defun +hel/ghostel-escape ()
-  "Enter normal state at an idle shell prompt, or send Esc to the program."
+  "Send Esc to the terminal."
   (interactive)
-  (if (+ghostel-shell-at-prompt-p)
-      (ghostel-readonly-enter)
-    (ghostel-send-key "escape")))
+  (ghostel-send-key "escape"))
 
 (defun +hel/ghostel-paste ()
   "Go back to the terminal and paste."
@@ -225,6 +215,14 @@
         (hel-switch-state (if (memq ghostel--input-mode '(copy emacs))
                               'normal
                             'insert)))))
+
+  ;; In insert state, show the cursor the program asks for (fish's vi mode uses a
+  ;; block for normal and a bar for insert) instead of hel's.
+  (defadvice! +hel-ghostel-cursor-a (&rest _)
+    :after #'hel-update-cursor
+    (when (and (derived-mode-p 'ghostel-mode)
+               (eq hel-state 'insert))
+      (ghostel--apply-cursor-style)))
 
   (hel-keymap-set ghostel-mode-map :state 'insert
     "<escape>" #'+hel/ghostel-escape
