@@ -194,7 +194,8 @@
 ;; Insert state types into the terminal, and Esc goes to whatever is running there
 ;; (fish's vi mode, Claude Code, yazi, less, nvim, ...), as in ghostty. `C-g'
 ;; enters normal state, which moves around the output using ghostel's own
-;; read-only mode. `i' or `a' goes back to insert state.
+;; read-only mode. `i' or `a' goes back to insert state. `C-w' runs window
+;; commands here too; `C-q C-w' sends it to the terminal.
 (after! ghostel
   (setq ghostel-readonly-default-mode 'emacs   ; keep showing new output
         ghostel-readonly-fast-exit nil))       ; letters are motions
@@ -240,7 +241,6 @@
   (hel-keymap-set ghostel-mode-map :state 'insert
     "<escape>" #'+hel/ghostel-escape
     "C-g"      #'ghostel-readonly-enter
-    "C-w"      #'ghostel--send-event
     "C-SPC"    #'ghostel--send-event)
 
   ;; The buffer doesn't hold a fullscreen program's history (Claude Code, less,

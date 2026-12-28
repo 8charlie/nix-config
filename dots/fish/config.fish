@@ -9,6 +9,9 @@ end
 abbr -a ec emacsclient
 
 fish_vi_key_bindings
+# Emacs takes C-w for window commands, and fish leaves these unbound
+bind -M insert ctrl-backspace backward-kill-path-component
+bind -M insert alt-backspace backward-kill-path-component
 
 set -U fish_greeting ""
 set fish_cursor_default block
