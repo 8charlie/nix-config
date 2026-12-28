@@ -229,6 +229,14 @@
                (eq hel-state 'insert))
       (ghostel--apply-cursor-style)))
 
+  ;; Draw a program's block cursor hollow, so its normal mode (after Esc) looks
+  ;; different from hel's (after `C-g').
+  (defadvice! +hel-ghostel-hollow-block-a (fn)
+    :around #'ghostel--apply-cursor-style
+    (let ((ghostel--cursor-style          ; 1 is block, 3 is hollow
+           (if (eq ghostel--cursor-style 1) 3 ghostel--cursor-style)))
+      (funcall fn)))
+
   (hel-keymap-set ghostel-mode-map :state 'insert
     "<escape>" #'+hel/ghostel-escape
     "C-g"      #'ghostel-readonly-enter
