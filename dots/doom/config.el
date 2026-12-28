@@ -36,6 +36,13 @@
           :fringe-width 8))
   (spacious-padding-mode 1))
 
+;; Doom deletes the frame's workspace, buffers included, when any emacsclient edit
+;; finishes, even one started from a terminal inside that workspace (`M-e' in fish
+;; or Claude Code). Frames opened for an edit still clean up when they close. Drop
+;; this once Doom checks that the frame belongs to the edit.
+(after! persp-mode
+  (remove-hook 'server-done-hook #'+workspaces-delete-associated-workspace-h))
+
 (setq org-directory "~/org/")
 
 ;; Render inline LaTeX when an org file opens. org-fragtog shows the source while
