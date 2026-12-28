@@ -27,7 +27,6 @@
     ];
     casks = [
       "antigravity-cli"
-      "battery"
       "discord"
       "firefox"
       "hammerspoon"
