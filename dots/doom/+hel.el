@@ -12,6 +12,11 @@
         ;; block in normal state and bar in insert, as in vim; hel swaps them
         hel-normal-state-cursor-type 'box
         hel-insert-state-cursor-type 'bar
+        ;; Scroll keys jump instead of animating. Not 0, because hel divides by it.
+        hel-scroll-page-duration 1e-9
+        hel-scroll-half-page-duration 1e-9
+        hel-scroll-line-duration 1e-9
+        hel-scroll-frame-rate 1000           ; full pages take two steps; don't wait between
         hel-whitelist-file (file-name-concat doom-profile-data-dir "hel-multiple-cursors")))
 
 
