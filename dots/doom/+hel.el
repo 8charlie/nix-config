@@ -9,6 +9,9 @@
   :init
   (setq hel-want-C-hjkl-keys nil         ; keep `C-h' for help
         hel-want-zz-scroll-to-center t
+        ;; block in normal state and bar in insert, as in vim; hel swaps them
+        hel-normal-state-cursor-type 'box
+        hel-insert-state-cursor-type 'bar
         hel-whitelist-file (file-name-concat doom-profile-data-dir "hel-multiple-cursors")))
 
 
