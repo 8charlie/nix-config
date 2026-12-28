@@ -218,9 +218,20 @@
     (defun +hel-ghostel-sync-state-h ()
       "Match the state to whether keys go to the terminal."
       (when hel-local-mode
-        (hel-switch-state (if (memq ghostel--input-mode '(copy emacs))
-                              'normal
-                            'insert)))))
+        (if (memq ghostel--input-mode '(copy emacs))
+            (hel-switch-state 'normal)
+          (hel-disable-multiple-cursors-mode)   ; the terminal has only one
+          (hel-switch-state 'insert)))))
+
+  ;; Run terminal commands once, however many cursors there are, instead of
+  ;; asking about each. Repeating them sends keys twice, or toggles normal state
+  ;; straight back off. Load the saved answers first, so that these win.
+  (hel-load-whitelists)
+  (mapatoms
+   (lambda (sym)
+     (when (and (string-match-p "\\`\\(?:\\+hel/\\)?ghostel-" (symbol-name sym))
+                (commandp sym))
+       (hel-set-single-cursor-command sym))))
 
   ;; In insert state, show the cursor the program asks for (fish's vi mode uses a
   ;; block for normal and a bar for insert) instead of hel's.
