@@ -50,6 +50,15 @@ in {
       categories = ["Utility" "TextEditor"];
       mimeTypes = textTypes;
     }))
+    # Hides the entry that starts a second Emacs, which can't see the daemon's
+    # buffers. "Emacs (Client)" opens a window on the daemon.
+    (lib.hiPrio (pkgs.makeDesktopItem {
+      name = "emacs";
+      desktopName = "Emacs";
+      exec = "emacs %F";
+      icon = "emacs";
+      noDisplay = true;
+    }))
   ];
 
   environment.sessionVariables = {

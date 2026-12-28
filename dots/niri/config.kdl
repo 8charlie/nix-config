@@ -177,6 +177,8 @@ recent-windows {
 binds {
 	// === App Binds ===
     Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
+    // a new window on the daemon, with everything a closed window had open
+    Mod+E repeat=false hotkey-overlay-title="Open Emacs" { spawn "emacsclient" "-c" "-a" ""; }
     
     // === Window Management ===
     Mod+Q repeat=false { close-window; }
