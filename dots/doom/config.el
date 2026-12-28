@@ -233,11 +233,3 @@
 (map! :leader
       :desc "Find file from here" "f F"
       (cmd! (+vertico/consult-fd-or-find default-directory)))
-
-;; Smooth scrolling for the mouse wheel. Doom's :ui smooth-scroll uses
-;; ultra-scroll, which doesn't interpolate wheel mice; the built-in mode does.
-(setq pixel-scroll-precision-interpolation-factor 1.0) ; distance per notch
-(pixel-scroll-precision-mode 1)
-;; leave PageUp / PageDown to the buffer's own bindings (terminals, ...)
-(define-key pixel-scroll-precision-mode-map [prior] nil)
-(define-key pixel-scroll-precision-mode-map [next] nil)
