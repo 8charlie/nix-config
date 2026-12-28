@@ -13,6 +13,8 @@ fish_vi_key_bindings
 set -U fish_greeting ""
 set fish_cursor_default block
 set fish_cursor_insert line
+# the shape programs start with; Claude Code, for one, never sets its own
+set fish_cursor_external line
 # fish_add_path skips dirs already on PATH, so nested shells don't add it again
 fish_add_path -g ~/.local/bin
 #export LD_LIBRARY_PATH="$NIX_LD_LIBRARY_PATH"

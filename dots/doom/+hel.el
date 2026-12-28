@@ -241,5 +241,7 @@
     "i"   #'ghostel-readonly-exit
     "a"   #'ghostel-readonly-exit
     "p"   #'+hel/ghostel-paste
+    "[ p" #'ghostel-previous-prompt
+    "] p" #'ghostel-next-prompt
     "C-u" (cmds! (ghostel-alt-screen-p) (cmd! (ghostel-send-key "prior")) #'hel-scroll-up)
     "C-d" (cmds! (ghostel-alt-screen-p) (cmd! (ghostel-send-key "next")) #'hel-scroll-down)))
