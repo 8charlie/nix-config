@@ -255,8 +255,10 @@
     "C-SPC"    #'ghostel--send-event)
 
   ;; The buffer doesn't hold a fullscreen program's history (Claude Code, less,
-  ;; ...), so C-u and C-d page the program instead.
+  ;; ...), so C-u and C-d page the program instead. Ghostel would send C-g to the
+  ;; program, so pressing it twice in insert state would leak the second one.
   (hel-keymap-set ghostel-mode-map :state 'normal
+    "C-g" #'hel-normal-state-escape
     "i"   #'ghostel-readonly-exit
     "a"   #'ghostel-readonly-exit
     "p"   #'+hel/ghostel-paste
