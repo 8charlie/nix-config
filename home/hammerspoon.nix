@@ -21,6 +21,17 @@
       install -Dm755 ISSCli $out/bin/ISSCli
     '';
   };
+
+  moveWindow = pkgs.stdenv.mkDerivation {
+    name = "move-window";
+    dontUnpack = true;
+    buildPhase = ''
+      $CC -O2 -fobjc-arc ${./move-window.m} -o move-window -framework AppKit
+    '';
+    installPhase = ''
+      install -Dm755 move-window $out/bin/move-window
+    '';
+  };
 in
   lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     # ~/.config/hammerspoon is a live symlink into dots/, so nothing from the
@@ -28,5 +39,6 @@ in
     xdg.dataFile = {
       "hammerspoon/Spoons/PaperWM.spoon".source = inputs.paperwm-spoon;
       "hammerspoon/ISSCli".source = "${isscli}/bin/ISSCli";
+      "hammerspoon/move-window".source = "${moveWindow}/bin/move-window";
     };
   }

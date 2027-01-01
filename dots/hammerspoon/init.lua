@@ -14,7 +14,8 @@ hs.autoLaunch(true) -- register as a login item
 -- PaperWM changes Space by opening Mission Control and pressing a thumbnail.
 -- Instead, use ISSCli (built in home/hammerspoon.nix), which posts a trackpad
 -- swipe too fast to animate. If the swipe doesn't work, use Mission Control.
-local isscli = os.getenv("HOME") .. "/.local/share/hammerspoon/ISSCli"
+local helpers = os.getenv("HOME") .. "/.local/share/hammerspoon/"
+local isscli = helpers .. "ISSCli"
 local mission_control = PaperWM.space.MissionControl
 local mission_control_goto = mission_control.gotoSpace
 
@@ -34,6 +35,48 @@ function mission_control:gotoSpace(space_id)
 		end
 	end
 	return mission_control_goto(self, space_id)
+end
+
+-- Replace just PaperWM's Mission Control drag. Its caller still floats the
+-- window during the move and puts it back into the layout on completion.
+local move_window = helpers .. "move-window"
+local drag_window = mission_control.moveWindowToSpace
+
+function mission_control:moveWindowToSpace(window, space_id, callback, follow)
+	if self.moving then return false, "another window move is in progress" end
+	local function drag()
+		return drag_window(self, window, space_id, callback, follow)
+	end
+	if not window or not hs.fs.attributes(move_window) then return drag() end
+	local source = hs.spaces.windowSpaces(window) or {}
+	if #source ~= 1 or hs.spaces.spaceType(source[1]) ~= "user" or hs.spaces.spaceType(space_id) ~= "user" then
+		return drag()
+	end
+
+	local moving = {}
+	local function finished()
+		if self.moving ~= moving then return end
+		self.moving = nil
+		-- Check the actual Space even on failure. Never start a second move
+		-- if the first one landed just as the helper timed out.
+		local actual = hs.spaces.windowSpaces(window) or {}
+		if #actual == 1 and actual[1] == space_id then
+			-- PaperWM refocuses the window as it retiles. Switch first or
+			-- that focus triggers the slow macOS transition.
+			if follow then self:gotoSpace(space_id) end
+			if callback then callback(true) end
+		elseif #actual == 1 and actual[1] == source[1] then
+			local started, err = drag()
+			if not started and callback then callback(false, err) end
+		elseif callback then
+			callback(false, "window disappeared or changed Space during move")
+		end
+	end
+
+	moving.task = hs.task.new(move_window, finished, { tostring(window:id()), tostring(space_id) })
+	if not moving.task or not moving.task:start() then return drag() end
+	self.moving = moving
+	return true
 end
 
 -- binds mirror niri, with alt standing in for Mod
@@ -68,8 +111,7 @@ local hotkeys = {
 	refresh_windows = { mod_shift, "r" }, -- find and retile windows PaperWM has lost
 }
 
--- Workspaces are Mission Control desktops, counted left to right. Moving a
--- window still opens Mission Control, because macOS 26 allows no other way.
+-- Workspaces are Mission Control desktops, counted left to right.
 for i = 1, 9 do
 	hotkeys["switch_space_" .. i] = { mod, tostring(i) }
 	hotkeys["move_window_" .. i] = { mod_shift, tostring(i) }
