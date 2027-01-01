@@ -1,0 +1,17 @@
+--- a/windows.lua
++++ b/windows.lua
+@@ -952,2 +952,3 @@
+-    if frame == window:frame() then
++    local current = window:frame()
++    if frame == current then
+         Windows.PaperWM.logger.v("no change in window frame")
+@@ -958,3 +959,8 @@
+     Windows.PaperWM.state.uiWatcherStop(id)
+-    window:setFrame(frame)
++    -- Scrolling columns only changes position. Avoid two extra AX size writes.
++    if current.w == frame.w and current.h == frame.h then
++        window:setTopLeft(math.floor(frame.x), math.floor(frame.y))
++    else
++        window:setFrame(frame)
++    end
+     Timer.doAfter(Window.animationDuration + padding, function()

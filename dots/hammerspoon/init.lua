@@ -11,27 +11,43 @@ hs.window.animationDuration = 0 -- place windows instantly, like `animations { o
 
 hs.autoLaunch(true) -- register as a login item
 
--- PaperWM changes Space by opening Mission Control and pressing a thumbnail.
--- Instead, use ISSCli (built in home/hammerspoon.nix), which posts a trackpad
--- swipe too fast to animate. If the swipe doesn't work, use Mission Control.
+-- Run InstantSpaceSwitcher and window moves in-process. Until the next
+-- rebuild, or if Hammerspoon changes Lua versions, use the executables.
 local helpers = os.getenv("HOME") .. "/.local/share/hammerspoon/"
+local native
+if _VERSION == "Lua 5.4" and package.loadlib then
+	local loader = package.loadlib(helpers .. "spaces.so", "luaopen_spaces")
+	if loader then
+		local ok, module = pcall(loader)
+		if ok then native = module end
+	end
+end
 local isscli = helpers .. "ISSCli"
 local mission_control = PaperWM.space.MissionControl
 local mission_control_goto = mission_control.gotoSpace
+
+local function swipe(index)
+	if native and native.switch(index) then return true end
+	if not hs.fs.attributes(isscli) then return false end
+	local task = hs.task.new(isscli, nil, { "index", tostring(index) })
+	return task and task:start()
+end
 
 function mission_control:gotoSpace(space_id)
 	if self.moving then return false, "a window move is in progress" end
 	local screen = hs.screen(hs.spaces.spaceDisplay(space_id))
 	local index = screen and hs.fnutils.indexOf(hs.spaces.allSpaces()[screen:getUUID()], space_id)
-	if index and hs.fs.attributes(isscli) then
+	if index then
 		-- the swipe changes Space on whichever display holds the cursor
 		if hs.mouse.getCurrentScreen() ~= screen then hs.mouse.absolutePosition(screen:frame().center) end
-		hs.task.new(isscli, nil, { "index", tostring(index) }):start()
 		-- PaperWM focuses a window next. If it does that before the swipe
 		-- finishes, macOS starts a slow switch of its own. Wait up to 0.5s.
-		for _ = 1, 250 do
-			if hs.spaces.activeSpaceOnScreen(screen) == space_id then return true end
-			hs.timer.usleep(2000)
+		if swipe(index) then
+			local deadline = hs.timer.absoluteTime() + 500e6
+			repeat
+				if hs.spaces.activeSpaceOnScreen(screen) == space_id then return true end
+				hs.timer.usleep(2000)
+			until hs.timer.absoluteTime() >= deadline
 		end
 	end
 	return mission_control_goto(self, space_id)
@@ -47,7 +63,7 @@ function mission_control:moveWindowToSpace(window, space_id, callback, follow)
 	local function drag()
 		return drag_window(self, window, space_id, callback, follow)
 	end
-	if not window or not hs.fs.attributes(move_window) then return drag() end
+	if not window then return drag() end
 	local source = hs.spaces.windowSpaces(window) or {}
 	if #source ~= 1 or hs.spaces.spaceType(source[1]) ~= "user" or hs.spaces.spaceType(space_id) ~= "user" then
 		return drag()
@@ -56,11 +72,16 @@ function mission_control:moveWindowToSpace(window, space_id, callback, follow)
 	local moving = {}
 	local function finished()
 		if self.moving ~= moving then return end
-		self.moving = nil
 		-- Check the actual Space even on failure. Never start a second move
 		-- if the first one landed just as the helper timed out.
 		local actual = hs.spaces.windowSpaces(window) or {}
-		if #actual == 1 and actual[1] == space_id then
+		local arrived = #actual == 1 and actual[1] == space_id
+		if not arrived and moving.deadline and hs.timer.absoluteTime() < moving.deadline then
+			moving.timer = hs.timer.doAfter(0.002, finished)
+			return
+		end
+		self.moving = nil
+		if arrived then
 			-- PaperWM refocuses the window as it retiles. Switch first or
 			-- that focus triggers the slow macOS transition.
 			if follow then self:gotoSpace(space_id) end
@@ -73,6 +94,13 @@ function mission_control:moveWindowToSpace(window, space_id, callback, follow)
 		end
 	end
 
+	if native and native.move(window:id(), space_id) then
+		self.moving = moving
+		moving.deadline = hs.timer.absoluteTime() + 400e6
+		finished()
+		return true
+	end
+	if not hs.fs.attributes(move_window) then return drag() end
 	moving.task = hs.task.new(move_window, finished, { tostring(window:id()), tostring(space_id) })
 	if not moving.task or not moving.task:start() then return drag() end
 	self.moving = moving
@@ -169,7 +197,10 @@ end
 -- PaperWM supports tabs: https://github.com/mogenson/PaperWM.spoon/issues/39
 do
 	local state, floating = PaperWM.state, PaperWM.floating
-	local seen = {} -- every window that has had a slot, by id
+	-- Tab changes only involve one app. Avoid asking every window on
+	-- every Space for its owner twice on each focus change.
+	local seen = {} -- pid -> window id -> window
+	local owners = {} -- window id -> pid, even after the window closes
 	local tabbed = {} -- whether that window was one of several tabs, by id
 	local watchers = {} -- by pid
 	local timers = {} -- referenced here so they aren't garbage collected
@@ -184,16 +215,28 @@ do
 	end
 
 	local function siblings(window, windows, wanted)
-		local app, found = window:application(), {}
+		local found = {}
 		for _, other in pairs(windows) do
-			if other ~= window and other:application() == app and wanted(other) then table.insert(found, other) end
+			if other ~= window and wanted(other) then table.insert(found, other) end
 		end
 		return found
 	end
 
-	local function remember(window)
-		seen[window:id()] = window
-		tabbed[window:id()] = window:tabCount() > 1
+	local function forget(id)
+		local pid = owners[id]
+		if not pid then return end
+		seen[pid][id] = nil
+		if not next(seen[pid]) then seen[pid] = nil end
+		owners[id], tabbed[id] = nil, nil
+	end
+
+	local function remember(window, app)
+		if not app then return end
+		local id, pid = window:id(), app:pid()
+		if owners[id] ~= pid then forget(id) end
+		seen[pid] = seen[pid] or {}
+		seen[pid][id], owners[id] = window, pid
+		tabbed[id] = window:tabCount() > 1
 	end
 
 	-- macOS announces a tab up to 30ms before it swaps the windows
@@ -216,7 +259,7 @@ do
 
 	local function hand_over(gone, tab)
 		if floating.isFloating(gone) then
-			remember(tab)
+			remember(tab, tab:application())
 			state.is_floating[tab:id()] = true
 			floating.removeFloating(gone)
 		else
@@ -244,8 +287,15 @@ do
 	-- it covers. Give a new slot to any tab that was pulled out into a window.
 	local function sync(window)
 		if not is_showing(window) then return end
+		local pid = owners[window:id()]
+		if not pid then
+			local app = window:application()
+			pid = app and app:pid()
+		end
+		local windows = seen[pid]
+		if not windows then return end
 		local had_slot = is_managed(window)
-		local covered = siblings(window, seen, function(other)
+		local covered = siblings(window, windows, function(other)
 			-- a window without a slot may also be replacing a tab that closed
 			return is_managed(other) and (is_background_tab(other) or not had_slot and is_closed(other))
 		end)
@@ -257,7 +307,7 @@ do
 				hand_over(gone, window)
 			end
 		end
-		local pulled_out = siblings(window, seen, function(other)
+		local pulled_out = siblings(window, windows, function(other)
 			return not is_managed(other) and is_showing(other) and other:isVisible() and not other:isFullScreen()
 		end)
 		hs.fnutils.each(pulled_out, PaperWM.windows.addWindow)
@@ -269,8 +319,8 @@ do
 	local create_watcher = state.uiWatcherCreate
 	function state.uiWatcherCreate(window)
 		create_watcher(window)
-		remember(window)
 		local app = window:application()
+		remember(window, app)
 		if not app or watchers[app:pid()] then return end
 		for pid in pairs(watchers) do
 			if not hs.application.applicationForPID(pid) then watchers[pid] = nil end
@@ -311,7 +361,7 @@ do
 			end
 		elseif event == "windowDestroyed" then
 			if not settled and tabbed[window:id()] then return once_settled() end
-			seen[window:id()], tabbed[window:id()] = nil, nil
+			forget(window:id())
 		end
 		return handle_event(window, event, wm)
 	end
