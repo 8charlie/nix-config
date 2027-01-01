@@ -28,6 +28,7 @@
     ];
     casks = [
       "antigravity-cli"
+      "chatgpt"
       "discord"
       "firefox"
       "hammerspoon"
