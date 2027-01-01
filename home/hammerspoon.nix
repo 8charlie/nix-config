@@ -10,24 +10,20 @@
     patches = [./paperwm-position.patch];
   };
 
-  # Resolve Lua symbols in Hammerspoon's LuaSkin. Keep the standalone tools
+  # Resolve Lua symbols in Hammerspoon's LuaSkin. Keep the standalone mover
   # for Hammerspoon versions that can't load the module.
   spaces = pkgs.stdenv.mkDerivation {
-    pname = "hammerspoon-spaces";
-    version = inputs.instant-space-switcher.shortRev;
-    src = inputs.instant-space-switcher;
+    name = "hammerspoon-spaces";
+    dontUnpack = true;
     buildPhase = ''
       cp ${./space-move.h} space-move.h
-      $CC -O2 -c Sources/ISS/ISS.c Sources/ISS/event_serialize.c
-      iss=(ISS.o event_serialize.o -framework ApplicationServices -framework CoreFoundation -framework IOKit)
-      $CC -O2 -fobjc-arc -I. -ISources/ISS -I${pkgs.lua5_4}/include \
-        -bundle -undefined dynamic_lookup -o spaces.so ${./spaces.m} -framework AppKit "''${iss[@]}"
-      $CC -O2 -o ISSCli Sources/ISSCli/main.c "''${iss[@]}"
+      $CC -O2 -fobjc-arc -I. -I${pkgs.lua5_4}/include \
+        -bundle -undefined dynamic_lookup -o spaces.so ${./spaces.m} -framework AppKit -framework CoreGraphics
       $CC -O2 -fobjc-arc -I. ${./move-window.m} -o move-window -framework AppKit
     '';
     installPhase = ''
       install -Dm755 spaces.so $out/lib/spaces.so
-      install -Dm755 -t $out/bin ISSCli move-window
+      install -Dm755 move-window $out/bin/move-window
     '';
   };
 in
@@ -37,7 +33,6 @@ in
     xdg.dataFile = {
       "hammerspoon/Spoons/PaperWM.spoon".source = paperwm;
       "hammerspoon/spaces.so".source = "${spaces}/lib/spaces.so";
-      "hammerspoon/ISSCli".source = "${spaces}/bin/ISSCli";
       "hammerspoon/move-window".source = "${spaces}/bin/move-window";
     };
   }

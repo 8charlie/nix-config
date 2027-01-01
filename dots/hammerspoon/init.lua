@@ -11,8 +11,7 @@ hs.window.animationDuration = 0 -- place windows instantly, like `animations { o
 
 hs.autoLaunch(true) -- register as a login item
 
--- Run InstantSpaceSwitcher and window moves in-process. Until the next
--- rebuild, or if Hammerspoon changes Lua versions, use the executables.
+-- The native module is optional so a Lua upgrade won't break PaperWM.
 local helpers = os.getenv("HOME") .. "/.local/share/hammerspoon/"
 local native
 if _VERSION == "Lua 5.4" and package.loadlib then
@@ -22,33 +21,31 @@ if _VERSION == "Lua 5.4" and package.loadlib then
 		if ok then native = module end
 	end
 end
-local isscli = helpers .. "ISSCli"
 local mission_control = PaperWM.space.MissionControl
 local mission_control_goto = mission_control.gotoSpace
 
-local function swipe(index)
-	if native and native.switch(index) then return true end
-	if not hs.fs.attributes(isscli) then return false end
-	local task = hs.task.new(isscli, nil, { "index", tostring(index) })
-	return task and task:start()
-end
-
 function mission_control:gotoSpace(space_id)
 	if self.moving then return false, "a window move is in progress" end
-	local screen = hs.screen(hs.spaces.spaceDisplay(space_id))
-	local index = screen and hs.fnutils.indexOf(hs.spaces.allSpaces()[screen:getUUID()], space_id)
-	if index then
-		-- the swipe changes Space on whichever display holds the cursor
-		if hs.mouse.getCurrentScreen() ~= screen then hs.mouse.absolutePosition(screen:frame().center) end
-		-- PaperWM focuses a window next. If it does that before the swipe
-		-- finishes, macOS starts a slow switch of its own. Wait up to 0.5s.
-		if swipe(index) then
-			local deadline = hs.timer.absoluteTime() + 500e6
-			repeat
-				if hs.spaces.activeSpaceOnScreen(screen) == space_id then return true end
-				hs.timer.usleep(2000)
-			until hs.timer.absoluteTime() >= deadline
-		end
+	if not (native and native.swipe) then return mission_control_goto(self, space_id) end
+
+	-- Space IDs aren't consecutive. Count hops on the destination display.
+	local display = hs.spaces.spaceDisplay(space_id)
+	local screen = display and hs.screen(display)
+	local spaces = screen and hs.spaces.spacesForScreen(screen)
+	local target = spaces and hs.fnutils.indexOf(spaces, space_id)
+	local current = target and hs.fnutils.indexOf(spaces, hs.spaces.activeSpaceOnScreen(screen))
+	if not current then return mission_control_goto(self, space_id) end
+	if current == target then return true end
+
+	-- The Dock sends swipes to the display under the pointer.
+	if hs.mouse.getCurrentScreen() ~= screen then hs.mouse.absolutePosition(screen:frame().center) end
+	if native.swipe(target - current) then
+		-- Focusing a window before the swipe lands triggers a slow switch.
+		local deadline = hs.timer.absoluteTime() + 500e6
+		repeat
+			if hs.spaces.activeSpaceOnScreen(screen) == space_id then return true end
+			hs.timer.usleep(2000)
+		until hs.timer.absoluteTime() >= deadline
 	end
 	return mission_control_goto(self, space_id)
 end

@@ -30,10 +30,6 @@
       url = "github:mogenson/PaperWM.spoon";
       flake = false;
     };
-    instant-space-switcher = {
-      url = "github:jurplel/InstantSpaceSwitcher";
-      flake = false;
-    };
   };
 
   outputs = inputs @ {

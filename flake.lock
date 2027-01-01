@@ -109,22 +109,6 @@
         "type": "github"
       }
     },
-    "instant-space-switcher": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793946640,
-        "narHash": "sha256-eDIGWzgqvWZg1lroNogiiMXYv0+rIcG9GpeB2DX+gfo=",
-        "owner": "jurplel",
-        "repo": "InstantSpaceSwitcher",
-        "rev": "2b883a995d1c81fbc6d75704372a6a0b546bb1ff",
-        "type": "github"
-      },
-      "original": {
-        "owner": "jurplel",
-        "repo": "InstantSpaceSwitcher",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -217,7 +201,6 @@
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
-        "instant-space-switcher": "instant-space-switcher",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
