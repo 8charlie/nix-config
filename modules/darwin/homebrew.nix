@@ -23,6 +23,7 @@
     # Uninstalls any formula or cask not listed here. "zap" would also delete
     # their app data.
     onActivation.cleanup = "uninstall";
+    onActivation.upgrade = true;
     brews = [
     ];
     casks = [
