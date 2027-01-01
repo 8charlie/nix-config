@@ -541,14 +541,47 @@ WindowStrip.update = hs.timer.delayed.new(0.05, function()
 	WindowStrip.menubar:setTooltip(strip_text(columns, floating))
 end)
 
--- Every PaperWM change to a Space (open, close, swap, slurp, move to another
--- Space) ends in a retile, so redraw after each one. Focus and Space changes can
--- happen without a retile, so watch for those too.
-local tile_space = PaperWM.tiling.tileSpace
-PaperWM.tiling.tileSpace = function(...)
-	tile_space(...)
-	WindowStrip.update:start()
+-- PaperWM normally moves one column, then queries the next app for its
+-- frame. A display refresh between those calls can show the wrong window.
+-- Gather horizontal moves during layout and send them back-to-back.
+do
+	local windows, state = PaperWM.windows, PaperWM.state
+	local move, tile = windows.moveWindow, PaperWM.tiling.tileSpace
+	local batch
+
+	function windows.moveWindow(window, frame)
+		if not batch then return move(window, frame) end
+		local id, current = window:id(), window:frame()
+		-- A column's last window can get a second, corrected frame.
+		batch[id] = nil
+		if current == frame then return end
+		if current.y ~= frame.y or current.w ~= frame.w or current.h ~= frame.h then
+			return move(window, frame)
+		end
+		batch[id] = { window = window, x = math.floor(frame.x), y = current.y }
+	end
+
+	function PaperWM.tiling.tileSpace(...)
+		if batch then return tile(...) end
+		local moves = {}
+		batch = moves
+		local ok, err = pcall(tile, ...)
+		batch = nil
+		if not ok then error(err, 0) end
+
+		if next(moves) then
+			for id in pairs(moves) do state.uiWatcherStop(id) end
+			-- Use PaperWM's own 20 ms grace period for delayed move events.
+			hs.timer.doAfter(0.02, function()
+				for id in pairs(moves) do state.uiWatcherStart(id) end
+			end)
+			for _, item in pairs(moves) do item.window:setTopLeft(item.x, item.y) end
+		end
+		WindowStrip.update:start()
+	end
 end
+
+-- Focus and Space changes can happen without a retile.
 PaperWM.window_filter:subscribe(
 	{ hs.window.filter.windowFocused, hs.window.filter.windowDestroyed },
 	function() WindowStrip.update:start() end

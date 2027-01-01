@@ -1,11 +1,24 @@
 --- a/windows.lua
 +++ b/windows.lua
-@@ -952,2 +952,3 @@
+@@ -304,2 +304,4 @@
++local focus_retry
++
+ ---move focus to a new window next to the currently focused window
+ ---@param direction Direction use either Direction UP, DOWN, LEFT, or RIGHT
+@@ -400,3 +402,5 @@
+-    -- try to prevent MacOS from stealing focus away to another window
+-    Timer.doAfter(Window.animationDuration, function()
++    -- A previous keypress must not pull focus back after a newer one.
++    if focus_retry then focus_retry:stop() end
++    focus_retry = Timer.doAfter(Window.animationDuration, function()
++        focus_retry = nil
+         if Window.focusedWindow() ~= new_focused_window then
+@@ -952,2 +956,3 @@
 -    if frame == window:frame() then
 +    local current = window:frame()
 +    if frame == current then
          Windows.PaperWM.logger.v("no change in window frame")
-@@ -958,3 +959,8 @@
+@@ -958,3 +963,8 @@
      Windows.PaperWM.state.uiWatcherStop(id)
 -    window:setFrame(frame)
 +    -- Scrolling columns only changes position. Avoid two extra AX size writes.
